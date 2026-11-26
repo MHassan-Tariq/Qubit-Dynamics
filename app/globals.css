@@ -234,6 +234,32 @@ body {
   transform: none;
 }
 
+/* FAQ accordion: smooth height transition without measuring (0fr → 1fr). The visibility delay lets the
+   collapse finish before the content is hidden. */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows 0.4s cubic-bezier(0.22, 0.7, 0.2, 1),
+    visibility 0s linear 0.4s;
+}
+.faq-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.4s cubic-bezier(0.22, 0.7, 0.2, 1),
+    visibility 0s;
+}
+.faq-panel > div {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.faq-panel[data-open="true"] > div {
+  opacity: 1;
+  transition: opacity 0.35s ease 0.12s;
+}
+
 /* Entrance animations that stay paused (at their first frame) until the nearest bare <Reveal> scrolls into view. */
 .anim-on-view {
   animation-play-state: paused;

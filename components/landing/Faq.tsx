@@ -35,8 +35,11 @@ export function Faq() {
                     <Plus className={`size-5 shrink-0 text-muted transition duration-300 ${open ? "rotate-45 text-qubit-600" : ""}`} />
                   </button>
                 </h3>
-                <div id={panelId} role="region" aria-label={item.question} hidden={!open} className="animate-expand px-6 pb-6">
-                  <p className="max-w-prose leading-relaxed text-muted">{item.answer}</p>
+                {/* Height animates 0 → content via grid rows (see .faq-panel); visibility keeps closed answers out of focus and screen readers. */}
+                <div id={panelId} role="region" aria-label={item.question} data-open={open} style={{ visibility: open ? "visible" : "hidden" }} className="faq-panel">
+                  <div>
+                    <p className="max-w-prose px-6 pb-6 leading-relaxed text-muted">{item.answer}</p>
+                  </div>
                 </div>
               </div>
             );
