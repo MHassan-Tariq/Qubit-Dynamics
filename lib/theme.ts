@@ -2,10 +2,10 @@ export type Theme = "light" | "dark";
 
 export const THEME_KEY = "qd-theme";
 
-export function resolveTheme(stored: string | null, prefersDark: boolean): Theme {
-  if (stored === "light" || stored === "dark") return stored;
-  return prefersDark ? "dark" : "light";
+/** Light is the default; dark only when the visitor has chosen it. The OS colour scheme is deliberately ignored. */
+export function resolveTheme(stored: string | null): Theme {
+  return stored === "dark" ? "dark" : "light";
 }
 
-/** Runs before first paint (inlined in <head>) so there is no light-mode flash. Keep in sync with resolveTheme. */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})();`;
+/** Runs before first paint (inlined in <head>) so there is no flash. Keep in sync with resolveTheme. */
+export const THEME_INIT_SCRIPT = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem("${THEME_KEY}")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();`;

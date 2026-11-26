@@ -1,16 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { resolveTheme, THEME_KEY } from "@/lib/theme";
+import { resolveTheme, THEME_INIT_SCRIPT, THEME_KEY } from "@/lib/theme";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 describe("resolveTheme", () => {
-  it("honours a stored choice over the system preference", () => {
-    expect(resolveTheme("dark", false)).toBe("dark");
-    expect(resolveTheme("light", true)).toBe("light");
+  it("honours a stored choice", () => {
+    expect(resolveTheme("dark")).toBe("dark");
+    expect(resolveTheme("light")).toBe("light");
   });
-  it("falls back to the system preference when nothing valid is stored", () => {
-    expect(resolveTheme(null, true)).toBe("dark");
-    expect(resolveTheme("banana", false)).toBe("light");
+  it("defaults to light when nothing valid is stored (system preference is ignored)", () => {
+    expect(resolveTheme(null)).toBe("light");
+    expect(resolveTheme("banana")).toBe("light");
+  });
+  it("the pre-paint script never consults the system colour scheme", () => {
+    expect(THEME_INIT_SCRIPT).not.toContain("prefers-color-scheme");
   });
 });
 
