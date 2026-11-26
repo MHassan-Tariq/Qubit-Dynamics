@@ -33,7 +33,7 @@ function MiniChart({ values, tone }: { values: number[]; tone: "revenue" | "othe
   const area = `${line} L${w},${h} L0,${h} Z`;
   const stroke = tone === "revenue" ? "var(--color-volt)" : "var(--color-qubit-400)";
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-full w-full animate-wipe" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox={`0 0 ${w} ${h}`} className="anim-on-view h-full w-full animate-wipe" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="mini-fill" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor={stroke} stopOpacity="0.35" />
@@ -80,7 +80,7 @@ export function ProductPreview() {
             </aside>
 
             <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[1.6fr_1fr]">
-              <div className="rounded-xl bg-ink-2 p-4 ring-1 ring-white/5 sm:p-5">
+              <Reveal variant="bare" threshold={0.3} className="rounded-xl bg-ink-2 p-4 ring-1 ring-white/5 sm:p-5">
                 <div role="group" aria-label="Preview metric" className="flex flex-wrap gap-1.5">
                   {tabs.map((t) => (
                     <button
@@ -116,9 +116,9 @@ export function ProductPreview() {
                   <span>Jun</span>
                   <span>Nov</span>
                 </div>
-              </div>
+              </Reveal>
 
-              <div className="space-y-4">
+              <Reveal variant="bare" threshold={0.3} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="rounded-xl bg-ink-2 p-4 ring-1 ring-white/5">
                     <p className="text-xs text-white/50">Run-rate</p>
@@ -137,7 +137,7 @@ export function ProductPreview() {
                   <p className="mb-3 text-xs font-medium text-white/50">Live activity</p>
                   <ul className="space-y-3">
                     {activity.map((a, i) => (
-                      <li key={a.text} style={stagger(i, 120, 400)} className="flex animate-slide-in items-start gap-3 text-sm">
+                      <li key={a.text} style={stagger(i, 130, 250)} className="anim-on-view flex animate-slide-in items-start gap-3 text-sm">
                         <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.dot} ${i === 0 ? "animate-pulse-dot" : ""}`} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{a.text}</p>
@@ -148,7 +148,7 @@ export function ProductPreview() {
                     ))}
                   </ul>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </div>

@@ -234,6 +234,14 @@ body {
   transform: none;
 }
 
+/* Entrance animations that stay paused (at their first frame) until the nearest bare <Reveal> scrolls into view. */
+.anim-on-view {
+  animation-play-state: paused;
+}
+[data-inview="true"] .anim-on-view {
+  animation-play-state: running;
+}
+
 /* Scroll reveal (see components/ui/Reveal.tsx) */
 .reveal {
   opacity: 0;

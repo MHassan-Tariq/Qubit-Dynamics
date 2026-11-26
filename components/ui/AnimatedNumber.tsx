@@ -20,30 +20,55 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 export function AnimatedNumber({ value, format = (n) => String(Math.round(n)), duration = 900, className }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(0);
+  const started = useRef(false);
   const formatRef = useRef(format);
   useLayoutEffect(() => {
     formatRef.current = format;
   });
 
   useLayoutEffect(() => {
-    const text = ref.current?.firstChild;
+    const el = ref.current;
+    const text = el?.firstChild;
     const canAnimate = typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!text || !canAnimate) {
+    if (!el || !text || !canAnimate) {
       shown.current = value;
       return;
     }
     const from = shown.current;
-    const start = performance.now();
     let frame = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const current = from + (value - from) * easeOutCubic(t);
-      shown.current = current;
-      text.nodeValue = formatRef.current(t === 1 ? value : current);
-      if (t < 1) frame = requestAnimationFrame(tick);
+    const run = () => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const current = from + (value - from) * easeOutCubic(t);
+        shown.current = current;
+        text.nodeValue = formatRef.current(t === 1 ? value : current);
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      text.nodeValue = formatRef.current(from);
+      frame = requestAnimationFrame(tick);
     };
-    text.nodeValue = formatRef.current(from);
-    frame = requestAnimationFrame(tick);
+
+    // First run: wait until the number is actually on screen, so the visitor sees it count.
+    if (!started.current && typeof IntersectionObserver !== "undefined") {
+      text.nodeValue = formatRef.current(from);
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          started.current = true;
+          io.disconnect();
+          run();
+        },
+        { threshold: 0.6 },
+      );
+      io.observe(el);
+      return () => {
+        io.disconnect();
+        cancelAnimationFrame(frame);
+      };
+    }
+    started.current = true;
+    run();
     return () => cancelAnimationFrame(frame);
   }, [value, duration]);
 
