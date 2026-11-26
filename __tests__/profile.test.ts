@@ -1,6 +1,6 @@
 import { validateProfile } from "@/lib/profile";
 
-const ok = { name: "Nadia Khan", email: "nadia@qubitdynamics.io", role: "Workspace Owner", bio: "Runs ops." };
+const ok = { name: "Hassan Tariq", email: "mhassantariqit@gmail.com", role: "Workspace Owner", bio: "Runs ops." };
 
 describe("validateProfile", () => {
   it("accepts a valid profile", () => {

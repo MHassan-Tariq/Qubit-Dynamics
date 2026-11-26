@@ -1,7 +1,7 @@
 import type { User } from "../types";
 
 export const seedUsers: User[] = [
-  { id: "u1", name: "Nadia Khan", email: "nadia@qubitdynamics.io", role: "Admin", status: "Active", joinedAt: "2025-01-14", lastActive: "2026-11-26" },
+  { id: "u1", name: "Hassan Tariq", email: "mhassantariqit@gmail.com", role: "Admin", status: "Active", joinedAt: "2025-01-14", lastActive: "2026-11-26" },
   { id: "u2", name: "Marcus Hale", email: "marcus@northwind.co", role: "Manager", status: "Active", joinedAt: "2025-03-02", lastActive: "2026-11-25" },
   { id: "u3", name: "Sofia Alvarez", email: "sofia@lumenlabs.com", role: "Analyst", status: "Active", joinedAt: "2025-04-19", lastActive: "2026-11-24" },
   { id: "u4", name: "Kenji Watanabe", email: "kenji@helix.jp", role: "Analyst", status: "Active", joinedAt: "2025-05-07", lastActive: "2026-11-22" },

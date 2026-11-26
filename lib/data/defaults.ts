@@ -1,8 +1,8 @@
 import type { Preferences, Profile } from "../types";
 
 export const defaultProfile: Profile = {
-  name: "Nadia Khan",
-  email: "nadia@qubitdynamics.io",
+  name: "Hassan Tariq",
+  email: "mhassantariqit@gmail.com",
   role: "Workspace Owner",
   bio: "Runs revenue operations at Qubit Dynamics. Cares about clean pipelines and quiet dashboards.",
   avatarColor: "#0b5a3c",

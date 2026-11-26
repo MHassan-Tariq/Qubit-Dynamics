@@ -24,7 +24,7 @@ async function setup() {
 describe("SettingsView", () => {
   it("prefills the profile from the API", async () => {
     await setup();
-    expect(screen.getByLabelText("Full name")).toHaveValue("Nadia Khan");
+    expect(screen.getByLabelText("Full name")).toHaveValue("Hassan Tariq");
   });
 
   it("blocks saving an invalid profile and shows Yup errors", async () => {
@@ -41,10 +41,10 @@ describe("SettingsView", () => {
   it("saves a valid profile and confirms", async () => {
     const user = await setup();
     await user.clear(screen.getByLabelText("Full name"));
-    await user.type(screen.getByLabelText("Full name"), "Nadia K.");
+    await user.type(screen.getByLabelText("Full name"), "Hassan T.");
     await user.click(screen.getByRole("button", { name: "Save profile" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Profile saved."));
-    expect(fakeApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ name: "Nadia K." }));
+    expect(fakeApi.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ name: "Hassan T." }));
   });
 
   it("saves preferences", async () => {

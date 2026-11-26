@@ -55,7 +55,7 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: "Show password" }));
     expect(pw).toHaveAttribute("type", "text");
     await user.click(screen.getByRole("button", { name: "Use demo account" }));
-    expect(screen.getByLabelText("Email")).toHaveValue("demo@qubitdynamics.io");
+    expect(screen.getByLabelText("Email")).toHaveValue("mhassantariqit@gmail.com");
   });
 });
 

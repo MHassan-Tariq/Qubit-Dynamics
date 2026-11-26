@@ -33,7 +33,7 @@ npm run dev
 
 Open **http://localhost:3000**. That's it.
 
-**Log in with the demo account:** `demo@qubitdynamics.io` / `Demo1234` (or create your own on `/signup`).
+**Log in with the demo account:** `mhassantariqit@gmail.com` / `Demo1234` (or create your own on `/signup`).
 
 ### Other commands
 

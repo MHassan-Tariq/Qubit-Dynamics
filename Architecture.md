@@ -83,7 +83,7 @@ component → lib/queries.ts (TanStack Query) → lib/api.ts (fetch) → app/api
 - **Sessions** are a signed token (HMAC-SHA256, 7-day expiry) in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production) — see `lib/server/session.ts`. The secret is `AUTH_SECRET` (a built-in demo secret is used if it is not set, so set it for anything real).
 - **Routes:** `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`. Login returns the same generic 401 for a wrong password and an unknown email, and hashes even for unknown emails so timing doesn't reveal which exist.
 - **Protection:** `proxy.ts` redirects logged-out visitors from `/dashboard/*` to `/login?next=…` and logged-in users away from `/login` and `/signup`. Every data API route *also* calls `requireSession`, so the proxy is a convenience, not the only defence. `next` is validated (`safeRedirectPath`) to block open redirects.
-- **Demo account:** `demo@qubitdynamics.io` / `Demo1234`.
+- **Demo account:** `mhassantariqit@gmail.com` / `Demo1234`.
 - **Not included (would be next for production):** rate limiting, email verification, password reset.
 
 ## State management

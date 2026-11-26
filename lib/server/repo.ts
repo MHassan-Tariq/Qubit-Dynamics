@@ -44,7 +44,7 @@ function store(): Store {
 async function ready(): Promise<Store> {
   const s = store();
   s.seeded ??= hashPassword(DEMO_PASSWORD).then((passwordHash) => {
-    s.accounts.push({ id: "acc_demo", name: "Nadia Khan", email: DEMO_EMAIL, passwordHash });
+    s.accounts.push({ id: "acc_demo", name: "Hassan Tariq", email: DEMO_EMAIL, passwordHash });
   });
   await s.seeded;
   return s;
