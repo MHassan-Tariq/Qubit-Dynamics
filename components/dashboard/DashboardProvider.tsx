@@ -24,6 +24,7 @@ interface DashboardContextValue {
   addUser: (input: UserInput) => Promise<void>;
   editUser: (id: string, input: UserInput) => Promise<void>;
   removeUser: (id: string) => Promise<void>;
+  account: api.AccountInfo | null;
   profile: Profile;
   preferences: Preferences;
   saveProfile: (profile: Profile) => Promise<void>;
@@ -44,6 +45,7 @@ export function DashboardProvider({ children, initialUsers, initialRevenue }: Pr
   const [revenue, setRevenue] = useState<RevenuePoint[]>(initialRevenue ?? []);
   const [loading, setLoading] = useState(!initialUsers);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [account, setAccount] = useState<api.AccountInfo | null>(null);
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [preferences, setPreferences] = useState<Preferences>(defaultPreferences);
   const toastId = useRef(0);
@@ -68,11 +70,12 @@ export function DashboardProvider({ children, initialUsers, initialRevenue }: Pr
   useEffect(() => {
     if (initialUsers) return;
     let cancelled = false;
-    Promise.all([api.listUsers(), api.listRevenue(), api.getSettings()])
-      .then(([u, r, settings]) => {
+    Promise.all([api.listUsers(), api.listRevenue(), api.getSettings(), api.me()])
+      .then(([u, r, settings, who]) => {
         if (cancelled) return;
         dispatch({ type: "set", users: u });
         setRevenue(r);
+        setAccount(who);
         setProfile(settings.profile);
         setPreferences(settings.preferences);
       })
@@ -159,9 +162,9 @@ export function DashboardProvider({ children, initialUsers, initialRevenue }: Pr
   const value = useMemo<DashboardContextValue>(
     () => ({
       users, revenue, loading, toast, dismissToast, notify, addUser, editUser, removeUser,
-      profile, preferences, saveProfile, savePreferences,
+      account, profile, preferences, saveProfile, savePreferences,
     }),
-    [users, revenue, loading, toast, dismissToast, notify, addUser, editUser, removeUser, profile, preferences, saveProfile, savePreferences],
+    [account, users, revenue, loading, toast, dismissToast, notify, addUser, editUser, removeUser, profile, preferences, saveProfile, savePreferences],
   );
 
   return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>;

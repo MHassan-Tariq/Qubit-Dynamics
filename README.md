@@ -3,6 +3,7 @@
 A SaaS landing page and admin dashboard for **Qubit Dynamics**, a fictional revenue-intelligence platform. Built as a technical assessment with Next.js (App Router), TypeScript and Tailwind CSS, using a strict TDD workflow.
 
 - **`/`** — landing page: navbar, hero, interactive product preview, features, how it works, pricing (monthly/annual toggle), testimonials, FAQ, footer.
+- **`/login`, `/signup`** — real accounts (scrypt-hashed passwords, signed HttpOnly session cookie). The dashboard requires login. Demo account: `demo@qubitdynamics.io` / `Demo1234`.
 - **`/dashboard`** — overview with KPI cards and an interactive revenue chart (6M / 12M, hover tooltips).
 - **`/dashboard/users`** — user management: real-time search, role/status filters, add / edit / delete (with confirmation and undo).
 - **`/dashboard/settings`** — editable profile and workspace/notification/security preferences with validation and save confirmation.
@@ -18,7 +19,7 @@ npm run db:migrate         # creates tables and seeds demo data (idempotent)
 npm run dev                # http://localhost:3000
 ```
 
-Environment variables (in `.env.local`, never committed): `DATABASE_URL` (pooled, used by the app) and `DATABASE_URL_UNPOOLED` (direct, used only by `db:migrate`).
+Environment variables (in `.env.local`, never committed): `DATABASE_URL` (pooled, used by the app), `DATABASE_URL_UNPOOLED` (direct, used only by `db:migrate`) and `AUTH_SECRET` (signs session cookies; generate with `openssl rand -base64 48`).
 
 ## Quality checks
 
@@ -54,11 +55,11 @@ git push -u origin main
 
 ## Deploy to Vercel
 
-Add `DATABASE_URL` (the pooled Neon connection string) to the Vercel project's environment variables, then deploy. Run `npm run db:migrate` once against the database first.
+Add `DATABASE_URL` (the pooled Neon connection string) and `AUTH_SECRET` to the Vercel project's environment variables, then deploy. Run `npm run db:migrate` once against the database first.
 
 1. Import the GitHub repository at <https://vercel.com/new>.
 2. The app lives at the repository root, so leave **Root Directory** as the default.
-3. Framework preset: **Next.js** (auto-detected). Build command `npm run build`. Set `DATABASE_URL` as above.
+3. Framework preset: **Next.js** (auto-detected). Build command `npm run build`. Set `DATABASE_URL` and `AUTH_SECRET` as above.
 4. Click **Deploy**; every push to `main` redeploys automatically.
 
 Or from the CLI: `npx vercel --prod`.

@@ -9,6 +9,7 @@ import { StatCard } from "./StatCard";
 import { RevenueChart } from "./RevenueChart";
 import { Avatar } from "./Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
 import { useDashboard } from "./DashboardProvider";
 
 const RANGES = [6, 12] as const;
@@ -62,7 +63,7 @@ export function Overview() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
-        <section aria-labelledby="revenue-heading" className="rounded-3xl bg-surface p-5 ring-1 ring-line sm:p-6">
+        <Card as="section" padding="lg" aria-labelledby="revenue-heading">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="revenue-heading" className="text-lg font-semibold tracking-tight">
@@ -85,9 +86,9 @@ export function Overview() {
             </div>
           </div>
           <RevenueChart points={points} />
-        </section>
+        </Card>
 
-        <section aria-labelledby="recent-heading" className="rounded-3xl bg-surface p-5 ring-1 ring-line sm:p-6">
+        <Card as="section" padding="lg" aria-labelledby="recent-heading">
           <div className="mb-4 flex items-center justify-between">
             <h2 id="recent-heading" className="text-lg font-semibold tracking-tight">
               Recent signups
@@ -108,7 +109,7 @@ export function Overview() {
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       </div>
     </div>
   );

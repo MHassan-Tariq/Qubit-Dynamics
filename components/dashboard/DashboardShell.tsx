@@ -2,12 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowLeft, ChevronsLeft, LayoutDashboard, Menu, Settings, Users, X, type LucideIcon } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, ChevronsLeft, LayoutDashboard, LogOut, Menu, Settings, Users, X, type LucideIcon } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui/Logo";
 import { Avatar } from "./Avatar";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Toaster } from "./Toaster";
+import * as api from "@/lib/api";
 import { useDashboard } from "./DashboardProvider";
 
 interface NavItem {
@@ -97,7 +98,15 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const pathname = usePathname();
-  const { profile } = useDashboard();
+  const router = useRouter();
+  const { profile, account } = useDashboard();
+  const displayName = account?.name ?? profile.name;
+
+  async function signOut() {
+    await api.logout().catch(() => undefined);
+    router.push("/login");
+    router.refresh();
+  }
   const title = navItems.find((n) => n.href === pathname)?.title ?? "Dashboard";
 
   return (
@@ -141,10 +150,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <div className="hidden text-right text-sm leading-tight sm:block">
-              <p className="font-medium">{profile.name}</p>
-              <p className="text-xs text-muted">{profile.role}</p>
+              <p className="font-medium">{displayName}</p>
+              <p className="text-xs text-muted">{account?.email ?? profile.role}</p>
             </div>
-            <Avatar name={profile.name} color={profile.avatarColor} />
+            <Avatar name={displayName} color={profile.avatarColor} />
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Log out"
+              title="Log out"
+              className="grid size-10 place-items-center rounded-full ring-1 ring-inset ring-line transition hover:text-danger hover:ring-danger"
+            >
+              <LogOut className="size-[18px]" />
+            </button>
           </div>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>

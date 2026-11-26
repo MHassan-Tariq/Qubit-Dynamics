@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { faqItems } from "@/lib/data/marketing";
 import { Reveal } from "@/components/ui/Reveal";
+import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "./SectionHeading";
 
 export function Faq() {
@@ -16,7 +17,7 @@ export function Faq() {
         <SectionHeading eyebrow="FAQ" title="Questions, answered." description="Can't find what you need? Write to hello@qubitdynamics.io and a human will reply within a day." />
       </Reveal>
       <Reveal delay={100}>
-        <div className="divide-y divide-line rounded-3xl bg-surface ring-1 ring-line">
+        <Card padding="none" className="divide-y divide-line">
           {faqItems.map((item) => {
             const open = openId === item.id;
             const panelId = `${uid}-${item.id}`;
@@ -40,7 +41,7 @@ export function Faq() {
               </div>
             );
           })}
-        </div>
+        </Card>
       </Reveal>
     </section>
   );

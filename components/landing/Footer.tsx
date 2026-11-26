@@ -10,6 +10,7 @@ const groups = [
       { label: "How it works", href: "#how-it-works" },
       { label: "Pricing", href: "#pricing" },
       { label: "Dashboard", href: "/dashboard" },
+      { label: "Log in", href: "/login" },
     ],
   },
   {
@@ -39,10 +40,10 @@ export function Footer() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink-2 p-8 ring-1 ring-white/10 sm:flex-row sm:items-center sm:p-10">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Ready to see your revenue in superposition?</h2>
-            <p className="mt-2 text-white/60">Jump into the live demo dashboard. No sign-up needed.</p>
+            <p className="mt-2 text-white/60">Create a free account, or log in with the demo account.</p>
           </div>
-          <ButtonLink href="/dashboard" variant="volt" size="lg">
-            Open dashboard
+          <ButtonLink href="/signup" variant="volt" size="lg">
+            Get started free
           </ButtonLink>
         </div>
 

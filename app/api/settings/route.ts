@@ -1,10 +1,13 @@
 import { validateProfile } from "@/lib/profile";
 import { fail, json, parsePreferences, parseProfile, readBody, serverError } from "@/lib/server/http";
+import { requireSession } from "@/lib/server/guard";
 import * as repo from "@/lib/server/repo";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const auth = requireSession(req);
+  if (auth instanceof Response) return auth;
   try {
     return json(await repo.getSettings());
   } catch (err) {
@@ -14,6 +17,8 @@ export async function GET() {
 
 /** Body: { profile?: Profile, preferences?: Preferences }. Either or both. */
 export async function PUT(req: Request) {
+  const auth = requireSession(req);
+  if (auth instanceof Response) return auth;
   const body = (await readBody(req)) as { profile?: unknown; preferences?: unknown } | null;
   if (!body || (body.profile === undefined && body.preferences === undefined)) return fail(400, "Nothing to save.");
 

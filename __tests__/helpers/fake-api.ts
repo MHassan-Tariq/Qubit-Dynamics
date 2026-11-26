@@ -7,6 +7,8 @@ export function createFakeApi() {
   return {
     listUsers: async (): Promise<User[]> => [],
     listRevenue: async () => [],
+    me: async () => ({ name: "Test User", email: "test@example.com" }),
+    logout: async () => ({ ok: true as const }),
     getSettings: async () => ({ profile: defaultProfile, preferences: defaultPreferences }),
     createUser: async (input: UserInput): Promise<User> => {
       counter += 1;

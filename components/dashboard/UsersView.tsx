@@ -7,6 +7,7 @@ import { EMPTY_FILTERS, ROLES, STATUSES, filterUsers, hasActiveFilters, type Use
 import { formatDate } from "@/lib/metrics";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Card } from "@/components/ui/Card";
 import { RoleBadge, StatusBadge } from "@/components/ui/Badge";
 import { Avatar } from "./Avatar";
 import { UserFormModal } from "./UserFormModal";
@@ -98,7 +99,7 @@ export function UsersView() {
       {loading ? (
         <div aria-busy="true" className="h-72 animate-pulse rounded-3xl bg-fg/5" />
       ) : visible.length === 0 ? (
-        <div className="grid place-items-center rounded-3xl bg-surface px-6 py-16 text-center ring-1 ring-line">
+        <Card padding="none" className="grid place-items-center px-6 py-16 text-center">
           <SearchX className="size-8 text-muted" />
           <p className="mt-3 font-medium">No users match these filters</p>
           <p className="mt-1 text-sm text-muted">Try a different search term or clear the filters.</p>
@@ -107,9 +108,9 @@ export function UsersView() {
               Clear filters
             </Button>
           )}
-        </div>
+        </Card>
       ) : (
-        <div className="overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
+        <Card padding="none" className="overflow-hidden">
           <table className="block w-full text-left text-sm md:table">
             <thead className="sr-only md:table-header-group md:not-sr-only">
               <tr className="border-b border-line bg-paper/60 text-xs uppercase tracking-wider text-muted md:table-row">
@@ -171,7 +172,7 @@ export function UsersView() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
 
       {dialog?.kind === "add" && <UserFormModal existing={users} onSubmit={addUser} onClose={close} />}

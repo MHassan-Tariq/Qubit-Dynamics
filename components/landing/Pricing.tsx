@@ -69,7 +69,7 @@ export function Pricing() {
                 <p className={`mt-1 h-5 text-xs ${dark ? "text-white/50" : "text-muted"}`}>
                   {price === "Custom" ? "Volume pricing" : period === "annual" ? "Billed annually" : "Billed monthly"}
                 </p>
-                <ButtonLink href={tier.id === "enterprise" ? "#faq" : "/dashboard"} variant={dark ? "volt" : "secondary"} className="mt-6 w-full">
+                <ButtonLink href={tier.id === "enterprise" ? "#faq" : "/signup"} variant={dark ? "volt" : "secondary"} className="mt-6 w-full">
                   {tier.cta}
                 </ButtonLink>
                 <ul className={`mt-7 space-y-3 border-t pt-7 text-sm ${dark ? "border-white/10" : "border-line"}`}>

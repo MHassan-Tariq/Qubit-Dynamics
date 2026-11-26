@@ -8,6 +8,8 @@ import { readFile } from "node:fs/promises";
 import { Client } from "pg";
 import { seedUsers } from "../lib/data/users.ts";
 import { revenueSeries } from "../lib/data/revenue.ts";
+import { hashPassword } from "../lib/server/password.ts";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "../lib/demo.ts";
 import { defaultPreferences, defaultProfile } from "../lib/data/defaults.ts";
 
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
@@ -52,6 +54,16 @@ try {
     "insert into workspace_settings (id, profile, preferences) values (1, $1, $2) on conflict (id) do nothing",
     [JSON.stringify(defaultProfile), JSON.stringify(defaultPreferences)],
   );
+  const { rows: demo } = await client.query("select 1 from accounts where lower(email) = lower($1)", [DEMO_EMAIL]);
+  if (demo.length === 0) {
+    await client.query("insert into accounts (id, name, email, password_hash) values ($1, $2, $3, $4)", [
+      "acc_demo",
+      "Nadia Khan",
+      DEMO_EMAIL,
+      await hashPassword(DEMO_PASSWORD),
+    ]);
+    console.log(`Seeded demo account ${DEMO_EMAIL}`);
+  }
   await client.query("commit");
   console.log("Migration complete.");
 } catch (err) {

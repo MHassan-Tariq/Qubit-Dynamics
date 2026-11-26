@@ -95,8 +95,8 @@ export function Hero() {
             Qubit Dynamics merges billing, product and CRM data into one live revenue model, then automates the follow-up when a number moves.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/dashboard" size="lg">
-              Explore the dashboard <ArrowRight className="size-4" />
+            <ButtonLink href="/signup" size="lg">
+              Start free trial <ArrowRight className="size-4" />
             </ButtonLink>
             <ButtonLink href="#product" variant="secondary" size="lg">
               <Play className="size-4 fill-current" /> See it in action

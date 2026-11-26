@@ -26,8 +26,12 @@
 | Overview (KPIs, 6M/12M, chart tooltip) | `__tests__/dashboard-overview.test.tsx` | green ✔ |
 | Settings (validation, save, switches) | `__tests__/settings.test.tsx` | green ✔ |
 | Theme resolution + toggle | `__tests__/theme.test.tsx` | green ✔ |
+| Auth validation, redirect safety | `__tests__/auth-validation.test.ts` | green ✔ |
+| Password hashing + session tokens | `__tests__/auth-server.test.ts` | green ✔ |
+| API routes (session guard, users, settings, revenue, auth) | `__tests__/api-routes.test.ts` | green ✔ |
+| Login / signup forms | `__tests__/auth-forms.test.tsx` | green ✔ |
 
-Result: **9 files, 53 tests passing.** `lint`, `typecheck` and `build` are clean.
+Result: **13 files, 94 tests passing.** `lint`, `typecheck` and `build` are clean.
 
 Legend: pending → failing (red) → passing (green) → refactored.
 

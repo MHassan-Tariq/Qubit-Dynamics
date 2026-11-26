@@ -5,16 +5,17 @@ import type { Preferences, Profile } from "@/lib/types";
 import { BIO_MAX, validateProfile } from "@/lib/profile";
 import { Button } from "@/components/ui/Button";
 import { TextAreaField, TextField } from "@/components/ui/Field";
+import { Card } from "@/components/ui/Card";
 import { Avatar, AVATAR_COLORS } from "./Avatar";
 import { useDashboard } from "./DashboardProvider";
 
-function Card({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function SettingsCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
-    <section className="rounded-3xl bg-surface p-5 ring-1 ring-line sm:p-7">
+    <Card as="section" padding="lg">
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       <p className="mb-6 mt-1 text-sm text-muted">{description}</p>
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -61,7 +62,7 @@ function ProfileForm() {
   }
 
   return (
-    <Card title="Profile" description="How you appear to teammates across the workspace.">
+    <SettingsCard title="Profile" description="How you appear to teammates across the workspace.">
       <form onSubmit={submit} noValidate className="space-y-5">
         <div className="flex items-center gap-5">
           <Avatar name={values.name} color={color} size="lg" />
@@ -89,7 +90,7 @@ function ProfileForm() {
           </Button>
         </div>
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -113,7 +114,7 @@ function PreferencesForm() {
   }
 
   return (
-    <Card title="Workspace & preferences" description="Notifications and security for this workspace.">
+    <SettingsCard title="Workspace & preferences" description="Notifications and security for this workspace.">
       <form onSubmit={submit} noValidate>
         <TextField label="Workspace name" value={values.workspaceName} onChange={(e) => setValues((p) => ({ ...p, workspaceName: e.target.value }))} error={nameError} />
         <div className="mt-4 divide-y divide-line">
@@ -128,7 +129,7 @@ function PreferencesForm() {
           </Button>
         </div>
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 

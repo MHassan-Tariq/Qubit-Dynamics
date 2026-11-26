@@ -1,5 +1,6 @@
 import { DUPLICATE_EMAIL, validateUserFields } from "@/lib/users";
 import { fail, json, parseUser, parseUserInput, readBody, serverError } from "@/lib/server/http";
+import { requireSession } from "@/lib/server/guard";
 import * as repo from "@/lib/server/repo";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +8,8 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, { params }: Ctx) {
+  const auth = requireSession(req);
+  if (auth instanceof Response) return auth;
   const { id } = await params;
   const input = parseUserInput(await readBody(req));
   if (!input) return fail(400, "Invalid user payload.");
@@ -23,6 +26,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
 /** Idempotent restore with the original id and dates; backs "Undo delete". */
 export async function PUT(req: Request, { params }: Ctx) {
+  const auth = requireSession(req);
+  if (auth instanceof Response) return auth;
   const { id } = await params;
   const user = parseUser(await readBody(req));
   if (!user || user.id !== id) return fail(400, "Invalid user payload.");
@@ -34,7 +39,9 @@ export async function PUT(req: Request, { params }: Ctx) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export async function DELETE(req: Request, { params }: Ctx) {
+  const auth = requireSession(req);
+  if (auth instanceof Response) return auth;
   const { id } = await params;
   try {
     return (await repo.deleteUser(id)) ? json({ id }) : fail(404, "User not found.");

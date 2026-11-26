@@ -11,7 +11,8 @@ describe("Navbar", () => {
     const nav = screen.getByRole("navigation", { name: "Primary" });
     expect(within(nav).getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "#pricing");
     expect(screen.getByRole("link", { name: /Qubit Dynamics/ })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Open dashboard" })[0]).toHaveAttribute("href", "/dashboard");
+    expect(screen.getAllByRole("link", { name: "Log in" })[0]).toHaveAttribute("href", "/login");
+    expect(screen.getAllByRole("link", { name: "Get started" })[0]).toHaveAttribute("href", "/signup");
   });
 
   it("toggles the mobile drawer and closes it after choosing a link", async () => {

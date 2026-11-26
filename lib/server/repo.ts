@@ -104,3 +104,30 @@ export async function emailTaken(email: string, exceptId?: string): Promise<bool
   );
   return rows.length > 0;
 }
+
+export interface Account {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface AccountWithHash extends Account {
+  passwordHash: string;
+}
+
+export async function findAccountByEmail(email: string): Promise<AccountWithHash | null> {
+  const { rows } = await getPool().query<{ id: string; name: string; email: string; password_hash: string }>(
+    "select id, name, email, password_hash from accounts where lower(email) = lower($1)",
+    [email.trim()],
+  );
+  return rows[0] ? { id: rows[0].id, name: rows[0].name, email: rows[0].email, passwordHash: rows[0].password_hash } : null;
+}
+
+export async function createAccount(input: { name: string; email: string; passwordHash: string }): Promise<Account> {
+  const id = `acc_${crypto.randomUUID().slice(0, 12)}`;
+  const { rows } = await getPool().query<Account>(
+    "insert into accounts (id, name, email, password_hash) values ($1, $2, $3, $4) returning id, name, email",
+    [id, input.name.trim(), input.email.trim().toLowerCase(), input.passwordHash],
+  );
+  return rows[0];
+}

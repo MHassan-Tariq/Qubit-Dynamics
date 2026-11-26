@@ -51,8 +51,11 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <ButtonLink href="/dashboard" size="sm" className="hidden sm:inline-flex">
-            Open dashboard <ArrowUpRight className="size-4" />
+          <ButtonLink href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+            Log in
+          </ButtonLink>
+          <ButtonLink href="/signup" size="sm" className="hidden sm:inline-flex">
+            Get started <ArrowUpRight className="size-4" />
           </ButtonLink>
           <button
             type="button"
@@ -75,9 +78,14 @@ export function Navbar() {
                 {l.label}
               </a>
             ))}
-            <ButtonLink href="/dashboard" className="mt-2 w-full" onClick={() => setOpen(false)}>
-              Open dashboard <ArrowUpRight className="size-4" />
-            </ButtonLink>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <ButtonLink href="/login" variant="secondary" onClick={() => setOpen(false)}>
+                Log in
+              </ButtonLink>
+              <ButtonLink href="/signup" onClick={() => setOpen(false)}>
+                Get started
+              </ButtonLink>
+            </div>
           </nav>
         </div>
       )}

@@ -25,8 +25,11 @@ app/
     page.tsx                       Overview (KPIs + chart + recent activity)
     users/page.tsx                 user management
     settings/page.tsx              profile & settings
+  login/, signup/                  auth pages
+proxy.ts                           route protection
 components/
-  ui/            Logo, Button, Badge, Modal, Field — shared primitives
+  ui/            Logo, Button, Card, Badge, Modal, Field, PasswordField, ThemeToggle, Reveal — shared primitives
+  auth/          AuthShell, LoginForm, SignupForm
   landing/       Navbar, Hero, ProductPreview, Features, HowItWorks, Pricing,
                  Testimonials, Faq, Footer
   dashboard/     Sidebar, Topbar, StatCard, RevenueChart, UserTable, UserFormModal,
@@ -68,6 +71,15 @@ component → lib/api.ts (fetch) → app/api/* route handlers → lib/server/rep
 - **Undo delete:** a delete is real; Undo calls `PUT /api/users/:id` to re-create the user with its original id and dates.
 - **Tests** mock `lib/api.ts` (`__tests__/helpers/fake-api.ts`), so UI tests need no network or database.
 - Infra config lives in `neon.ts` (Neon project `super-hat-13019360`, branch `production`, service: Postgres).
+
+## Authentication
+
+- **Accounts** live in Postgres (`accounts` table). Passwords are hashed with scrypt (random salt per password, `lib/server/password.ts`); plain passwords are never stored or returned.
+- **Sessions** are a signed token (HMAC-SHA256, 7-day expiry) in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production) — see `lib/server/session.ts`. The secret is `AUTH_SECRET` (falls back to `DATABASE_URL`).
+- **Routes:** `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`. Login returns the same generic 401 for a wrong password and an unknown email, and hashes even for unknown emails so timing doesn't reveal which exist.
+- **Protection:** `proxy.ts` redirects logged-out visitors from `/dashboard/*` to `/login?next=…` and logged-in users away from `/login` and `/signup`. Every data API route *also* calls `requireSession`, so the proxy is a convenience, not the only defence. `next` is validated (`safeRedirectPath`) to block open redirects.
+- **Demo account:** `demo@qubitdynamics.io` / `Demo1234`, seeded by `npm run db:migrate`.
+- **Not included (would be next for production):** rate limiting, email verification, password reset.
 
 ## State management
 

@@ -26,3 +26,14 @@ create table if not exists workspace_settings (
   profile jsonb not null,
   preferences jsonb not null
 );
+
+-- Login accounts (separate from "team members" in app_users).
+create table if not exists accounts (
+  id text primary key,
+  name text not null,
+  email text not null,
+  password_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists accounts_email_lower_idx on accounts (lower(email));
