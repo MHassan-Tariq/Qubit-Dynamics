@@ -190,6 +190,12 @@ describe("/api/auth", () => {
     expect(await ok.json()).toMatchObject({ name: "Tester", email: "t@x.co" });
     expect((await me(req("GET", undefined, false))).status).toBe(401);
   });
+  it("me returns the CURRENT account details, not the (possibly stale) copy inside an old cookie", async () => {
+    mocked.findAccountById.mockResolvedValue({ id: "acc_1", name: "Renamed Person", email: "new@x.co" });
+    const res = await me(req("GET"));
+    expect(await res.json()).toEqual({ name: "Renamed Person", email: "new@x.co" });
+    expect(mocked.findAccountById).toHaveBeenCalledWith("acc_1");
+  });
   it("logout clears the cookie", async () => {
     const res = await logout();
     expect(res.headers.get("set-cookie")).toMatch(/Max-Age=0|expires=/i);

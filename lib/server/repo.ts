@@ -150,6 +150,12 @@ export async function findAccountByEmail(email: string): Promise<AccountWithHash
   return found ? { ...found } : null;
 }
 
+export async function findAccountById(id: string): Promise<Account | null> {
+  const s = await ready();
+  const found = s.accounts.find((a) => a.id === id);
+  return found ? { id: found.id, name: found.name, email: found.email } : null;
+}
+
 export async function createAccount(input: { name: string; email: string; passwordHash: string }): Promise<Account> {
   const s = await ready();
   if (s.accounts.some((a) => norm(a.email) === norm(input.email))) {
