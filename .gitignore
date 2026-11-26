@@ -1,3 +1,18 @@
-
 node_modules
-dist
+.next
+out
+coverage
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.env*.local
+.DS_Store
+.env
+.env.*
+!.env.example
+tmp/
+
+# Leftovers from the previous project (local only)
+TOTC-ecommerce-website/
+backend/
+.neon

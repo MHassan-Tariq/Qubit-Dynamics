@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* Qubit Dynamics design tokens: warm paper + ink neutrals, one dark-green accent, one volt highlight. */
+@theme {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Always-dark surfaces (footer, sidebar, product preview). */
+  --color-ink: #0b0c12;
+  --color-ink-2: #151722;
+  --color-ink-3: #232637;
+  /* Adaptive tokens: redefined for dark mode below. */
+  --color-fg: #0b0c12;
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-line: #e5e1d7;
+  --color-muted: #66645e;
+
+  --color-qubit-50: #eaf5ee;
+  --color-qubit-100: #cfe7d9;
+  --color-qubit-400: #3f9a6f;
+  --color-qubit-500: #1c7550;
+  --color-qubit-600: #0b5a3c;
+  --color-qubit-700: #084530;
+
+  --color-volt: #c8f04b;
+
+  --color-success: #11795a;
+  --color-success-bg: #e3f5ee;
+  --color-warning: #94610d;
+  --color-warning-bg: #fbf0d9;
+  --color-danger: #c0302f;
+  --color-danger-bg: #fbe6e5;
+
+  --shadow-card: 0 1px 0 rgb(11 12 18 / 0.04), 0 8px 24px -12px rgb(11 12 18 / 0.18);
+  --shadow-pop: 0 24px 60px -20px rgb(11 12 18 / 0.45);
+
+  --animate-orbit: orbit 18s linear infinite;
+  --animate-orbit-slow: orbit 30s linear infinite reverse;
+  --animate-spin-24: orbit 24s linear infinite;
+  --animate-spin-24-rev: orbit 24s linear infinite reverse;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.18s ease-out both;
+  --animate-pop: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+  }
+}
+
+/* Dark theme: page is slightly lighter than the always-dark "ink" surfaces so they still read as layers. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-fg: #f3f1ea;
+  --color-paper: #12131a;
+  --color-surface: #1b1d28;
+  --color-line: #2c3042;
+  --color-muted: #9b9dad;
+
+  --color-qubit-50: #13271f;
+  --color-qubit-100: #1b3a2d;
+  --color-qubit-400: #4fb98a;
+  --color-qubit-500: #2c9a6c;
+  --color-qubit-600: #23936a;
+  --color-qubit-700: #74d8a9;
+
+  --color-success: #4fd1a1;
+  --color-success-bg: #0f2e24;
+  --color-warning: #e6b450;
+  --color-warning-bg: #33260c;
+  --color-danger: #ff8a85;
+  --color-danger-bg: #3a1514;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-qubit-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Faint grid used behind the hero; adapts to the theme. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-fg) 5%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Scroll reveal (see components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
