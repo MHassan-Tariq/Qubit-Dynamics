@@ -43,7 +43,7 @@ export function Navbar() {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-full px-3.5 py-2 text-sm text-muted transition hover:bg-fg/5 hover:text-fg">
+            <a key={l.href} href={l.href} className="link-slide rounded-full px-3.5 py-2 text-sm text-muted transition hover:text-fg">
               {l.label}
             </a>
           ))}

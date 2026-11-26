@@ -40,7 +40,7 @@ export function RevenueChart({ points }: { points: RevenuePoint[] }) {
 
       <div className="min-w-0 flex-1">
         <div className="relative h-64 sm:h-72">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+          <svg key={`${points[0]?.month}-${n}`} viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full animate-wipe overflow-visible" aria-hidden="true">
             <defs>
               <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor="var(--color-qubit-600)" stopOpacity="0.25" />

@@ -1,4 +1,5 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
+import { Select } from "./Select";
 
 const control =
   "w-full rounded-xl border bg-surface px-3.5 text-sm text-fg outline-none transition placeholder:text-muted/70 focus:border-qubit-600 focus:ring-4 focus:ring-qubit-600/10";
@@ -31,7 +32,7 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
 
 const border = (invalid: boolean) => (invalid ? "border-danger" : "border-line");
 
-interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
+interface TextFieldProps extends Omit<ComponentProps<"input">, "id"> {
   label: string;
   error?: string;
   hint?: string;
@@ -47,7 +48,7 @@ export function TextField({ label, error, hint, className = "", ...rest }: TextF
   );
 }
 
-interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> {
+interface TextAreaFieldProps extends Omit<ComponentProps<"textarea">, "id"> {
   label: string;
   error?: string;
   hint?: string;
@@ -63,7 +64,7 @@ export function TextAreaField({ label, error, hint, className = "", ...rest }: T
   );
 }
 
-interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> {
+interface SelectFieldProps extends Omit<ComponentProps<"select">, "id"> {
   label: string;
   options: readonly string[];
 }
@@ -72,13 +73,13 @@ export function SelectField({ label, options, className = "", ...rest }: SelectF
   return (
     <FieldShell label={label}>
       {({ id }) => (
-        <select id={id} className={`${control} h-11 border-line ${className}`} {...rest}>
+        <Select id={id} className={className} {...rest}>
           {options.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>
           ))}
-        </select>
+        </Select>
       )}
     </FieldShell>
   );

@@ -1,21 +1,23 @@
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 
 interface StatCardProps {
   label: string;
-  value: string;
+  value: number;
+  format: (n: number) => string;
   icon: LucideIcon;
   /** Percent change; omit to hide the trend pill. */
   trend?: number;
   hint: string;
 }
 
-export function StatCard({ label, value, icon: Icon, trend, hint }: StatCardProps) {
+export function StatCard({ label, value, format, icon: Icon, trend, hint }: StatCardProps) {
   const up = (trend ?? 0) >= 0;
   return (
     <div
       role="group"
       aria-label={label}
-      className="rounded-2xl bg-surface p-5 ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-card"
+      className="h-full rounded-2xl bg-surface p-5 ring-1 ring-line transition duration-200 hover:-translate-y-1 hover:shadow-card"
     >
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted">{label}</p>
@@ -23,7 +25,9 @@ export function StatCard({ label, value, icon: Icon, trend, hint }: StatCardProp
           <Icon className="size-4" />
         </span>
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-3 text-3xl font-semibold tracking-tight">
+        <AnimatedNumber value={value} format={format} />
+      </p>
       <div className="mt-2 flex items-center gap-2 text-xs">
         {trend !== undefined && (
           <span

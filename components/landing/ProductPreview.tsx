@@ -5,6 +5,8 @@ import { BarChart3, Users, Zap, Settings, TrendingUp } from "lucide-react";
 import { revenueSeries } from "@/lib/data/revenue";
 import { formatCompact, formatCurrency, percentChange } from "@/lib/metrics";
 import { Reveal } from "@/components/ui/Reveal";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import { stagger } from "@/lib/motion";
 
 type MetricKey = "revenue" | "newCustomers" | "churned";
 
@@ -31,7 +33,7 @@ function MiniChart({ values, tone }: { values: number[]; tone: "revenue" | "othe
   const area = `${line} L${w},${h} L0,${h} Z`;
   const stroke = tone === "revenue" ? "var(--color-volt)" : "var(--color-qubit-400)";
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox={`0 0 ${w} ${h}`} className="h-full w-full animate-wipe" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="mini-fill" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor={stroke} stopOpacity="0.35" />
@@ -97,7 +99,9 @@ export function ProductPreview() {
                 <div className="mt-5 flex items-end justify-between gap-4">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-widest text-white/40">Nov 2026</p>
-                    <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{fmt(last)}</p>
+                    <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+                      <AnimatedNumber value={last} format={(n) => fmt(Math.round(n))} duration={800} />
+                    </p>
                   </div>
                   <p className="inline-flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-xs text-volt">
                     <TrendingUp className="size-3.5" /> {change >= 0 ? "+" : ""}
@@ -105,7 +109,7 @@ export function ProductPreview() {
                   </p>
                 </div>
                 <div className="mt-4 h-40 sm:h-48">
-                  <MiniChart values={values} tone={metric === "revenue" ? "revenue" : "other"} />
+                  <MiniChart key={metric} values={values} tone={metric === "revenue" ? "revenue" : "other"} />
                 </div>
                 <div className="mt-2 flex justify-between font-mono text-[10px] text-white/30">
                   <span>Dec</span>
@@ -118,19 +122,23 @@ export function ProductPreview() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="rounded-xl bg-ink-2 p-4 ring-1 ring-white/5">
                     <p className="text-xs text-white/50">Run-rate</p>
-                    <p className="mt-1 text-xl font-semibold">{formatCompact(revenueSeries.at(-1)!.revenue * 12)}</p>
+                    <p className="mt-1 text-xl font-semibold">
+                      <AnimatedNumber value={revenueSeries.at(-1)!.revenue * 12} format={(n) => formatCompact(Math.round(n))} duration={1200} />
+                    </p>
                   </div>
                   <div className="rounded-xl bg-ink-2 p-4 ring-1 ring-white/5">
                     <p className="text-xs text-white/50">Retention</p>
-                    <p className="mt-1 text-xl font-semibold">98.1%</p>
+                    <p className="mt-1 text-xl font-semibold">
+                      <AnimatedNumber value={98.1} format={(n) => `${n.toFixed(1)}%`} duration={1200} />
+                    </p>
                   </div>
                 </div>
                 <div className="rounded-xl bg-ink-2 p-4 ring-1 ring-white/5">
                   <p className="mb-3 text-xs font-medium text-white/50">Live activity</p>
                   <ul className="space-y-3">
-                    {activity.map((a) => (
-                      <li key={a.text} className="flex items-start gap-3 text-sm">
-                        <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.dot}`} />
+                    {activity.map((a, i) => (
+                      <li key={a.text} style={stagger(i, 120, 400)} className="flex animate-slide-in items-start gap-3 text-sm">
+                        <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.dot} ${i === 0 ? "animate-pulse-dot" : ""}`} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{a.text}</p>
                           <p className="truncate text-xs text-white/40">{a.meta}</p>

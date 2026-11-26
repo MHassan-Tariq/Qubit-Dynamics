@@ -1,4 +1,4 @@
-import { DUPLICATE_EMAIL, validateUserFields } from "@/lib/users";
+import { DUPLICATE_EMAIL, parseUserQuery, validateUserFields } from "@/lib/users";
 import { fail, json, parseUserInput, readBody, serverError } from "@/lib/server/http";
 import { requireSession } from "@/lib/server/guard";
 import * as repo from "@/lib/server/repo";
@@ -9,7 +9,8 @@ export async function GET(req: Request) {
   const auth = requireSession(req);
   if (auth instanceof Response) return auth;
   try {
-    return json(await repo.listUsers());
+    // Backend pagination + search + filters: GET /api/users?page=&pageSize=&q=&role=&status=
+    return json(await repo.listUsersPage(parseUserQuery(new URL(req.url).searchParams)));
   } catch (err) {
     return serverError(err);
   }

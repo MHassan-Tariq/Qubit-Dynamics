@@ -10,7 +10,8 @@ import { RevenueChart } from "./RevenueChart";
 import { Avatar } from "./Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { useDashboard } from "./DashboardProvider";
+import { stagger } from "@/lib/motion";
+import { useRevenue, useUserSummary } from "@/lib/queries";
 
 const RANGES = [6, 12] as const;
 type Range = (typeof RANGES)[number];
@@ -20,15 +21,29 @@ function Skeleton({ className }: { className: string }) {
 }
 
 export function Overview() {
-  const { users, revenue, loading } = useDashboard();
+  const revenueQuery = useRevenue();
+  const usersQuery = useUserSummary();
   const [months, setMonths] = useState<Range>(12);
+  const revenue = useMemo(() => revenueQuery.data ?? [], [revenueQuery.data]);
+  const counts = usersQuery.data;
 
-  const summary = useMemo(() => summarize(revenue, users, months), [revenue, users, months]);
+  const summary = useMemo(() => summarize(revenue, { active: counts?.active ?? 0, total: counts?.total ?? 0 }, months), [revenue, counts, months]);
   const points = useMemo(() => sliceRange(revenue, months), [revenue, months]);
   const hasPrevious = revenue.length > months;
-  const recent = useMemo(() => [...users].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt)).slice(0, 5), [users]);
+  const recent = counts?.recent ?? [];
 
-  if (loading) {
+  if (revenueQuery.isError || usersQuery.isError) {
+    return (
+      <Card padding="lg" className="text-center">
+        <p className="font-medium">Couldn&apos;t load the dashboard</p>
+        <button type="button" className="mt-3 text-sm font-medium text-qubit-600 hover:underline" onClick={() => { void revenueQuery.refetch(); void usersQuery.refetch(); }}>
+          Try again
+        </button>
+      </Card>
+    );
+  }
+
+  if (revenueQuery.isPending || usersQuery.isPending) {
     return (
       <div aria-busy="true" className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -42,27 +57,29 @@ export function Overview() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+    <div className="space-y-8">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div style={stagger(0)} className="animate-rise"><StatCard
           label="Total revenue"
           icon={DollarSign}
-          value={formatCurrency(summary.totalRevenue)}
+          value={summary.totalRevenue}
+          format={formatCurrency}
           trend={hasPrevious ? summary.revenueTrend : undefined}
           hint={hasPrevious ? `vs previous ${months} months` : `Last ${months} months`}
-        />
-        <StatCard label="Active users" icon={Users} value={String(summary.activeUsers)} hint={`of ${summary.totalUsers} total seats`} />
-        <StatCard label="Retention" icon={Percent} value={formatPercent(summary.retention)} hint={`Churn ${formatPercent(100 - summary.retention)}`} />
-        <StatCard
+        /></div>
+        <div style={stagger(1)} className="animate-rise"><StatCard label="Active users" icon={Users} value={summary.activeUsers} format={(n) => String(Math.round(n))} hint={`of ${summary.totalUsers} total seats`} /></div>
+        <div style={stagger(2)} className="animate-rise"><StatCard label="Retention" icon={Percent} value={summary.retention} format={(n) => formatPercent(n)} hint={`Churn ${formatPercent(100 - summary.retention)}`} /></div>
+        <div style={stagger(3)} className="animate-rise"><StatCard
           label="Monthly growth"
           icon={TrendingUp}
-          value={`${summary.monthlyGrowth >= 0 ? "+" : ""}${formatPercent(summary.monthlyGrowth)}`}
+          value={summary.monthlyGrowth}
+          format={(n) => `${n >= 0 ? "+" : ""}${formatPercent(n)}`}
           trend={summary.monthlyGrowth}
           hint="vs last month"
-        />
+        /></div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <Card as="section" padding="lg" aria-labelledby="revenue-heading">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -98,8 +115,8 @@ export function Overview() {
             </Link>
           </div>
           <ul className="divide-y divide-line">
-            {recent.map((u) => (
-              <li key={u.id} className="flex items-center gap-3 py-3">
+            {recent.map((u, i) => (
+              <li key={u.id} style={stagger(i, 80, 300)} className="flex animate-slide-in items-center gap-3 py-3.5">
                 <Avatar name={u.name} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{u.name}</p>

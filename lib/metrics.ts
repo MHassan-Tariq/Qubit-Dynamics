@@ -1,4 +1,4 @@
-import type { RevenuePoint, User } from "./types";
+import type { RevenuePoint } from "./types";
 
 /** Customers on the books before the first month of the dataset. */
 export const OPENING_CUSTOMERS = 240;
@@ -23,7 +23,12 @@ export interface Summary {
   monthlyGrowth: number;
 }
 
-export function summarize(series: RevenuePoint[], users: User[], months: number): Summary {
+export interface UserCounts {
+  active: number;
+  total: number;
+}
+
+export function summarize(series: RevenuePoint[], users: UserCounts, months: number): Summary {
   const current = sliceRange(series, months);
   const previous = series.slice(-months * 2, -months);
   const totalRevenue = sum(current.map((p) => p.revenue));
@@ -37,8 +42,8 @@ export function summarize(series: RevenuePoint[], users: User[], months: number)
   return {
     totalRevenue,
     revenueTrend: previous.length === 0 ? 0 : percentChange(totalRevenue, previousRevenue),
-    activeUsers: users.filter((u) => u.status === "Active").length,
-    totalUsers: users.length,
+    activeUsers: users.active,
+    totalUsers: users.total,
     retention: Math.max(0, 100 * (1 - churned / base)),
     monthlyGrowth: percentChange(last, beforeLast),
   };

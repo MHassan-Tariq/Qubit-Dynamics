@@ -67,3 +67,17 @@ export interface Preferences {
   productUpdates: boolean;
   twoFactor: boolean;
 }
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface UserSummary {
+  total: number;
+  active: number;
+  recent: User[];
+}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useState, type InputHTMLAttributes } from "react";
+import { useId, useState, type ComponentProps } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "type"> {
+interface PasswordFieldProps extends Omit<ComponentProps<"input">, "id" | "type"> {
   label: string;
   error?: string;
   hint?: string;

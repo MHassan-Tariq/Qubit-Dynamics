@@ -1,11 +1,8 @@
 import { ArrowRight, CreditCard, Database, Play, TrendingUp, Users } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { HeroMetrics } from "./HeroMetrics";
+import { stagger } from "@/lib/motion";
 
-const metrics = [
-  { value: "3.2×", label: "faster month-end close" },
-  { value: "<4%", label: "forecast variance" },
-  { value: "1,800+", label: "revenue teams" },
-];
 
 const sources = [
   { icon: CreditCard, label: "Billing", angle: 0 },
@@ -83,18 +80,18 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-grid [mask-image:radial-gradient(70%_70%_at_70%_30%,black,transparent)]" />
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_60%_at_80%_20%,var(--color-qubit-100),transparent_70%)] opacity-70" />
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pb-24">
-        <div className="animate-rise">
-          <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-medium ring-1 ring-line">
+        <div>
+          <p style={stagger(0)} className="inline-flex animate-rise items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-medium ring-1 ring-line">
             <span className="size-1.5 rounded-full bg-qubit-600" />
             New: Automation workflows are live
           </p>
-          <h1 className="mt-6 text-balance text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
-            See every revenue outcome <span className="text-qubit-600">before it lands.</span>
+          <h1 style={stagger(1, 90)} className="mt-6 animate-rise text-balance text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
+            See every revenue outcome <span className="animate-shimmer bg-gradient-to-r from-qubit-600 via-qubit-400 to-qubit-600 bg-[length:200%_auto] bg-clip-text text-transparent">before it lands.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted">
+          <p style={stagger(2, 90)} className="mt-6 max-w-xl animate-rise text-pretty text-lg leading-relaxed text-muted">
             Qubit Dynamics merges billing, product and CRM data into one live revenue model, then automates the follow-up when a number moves.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div style={stagger(3, 90)} className="mt-8 flex animate-rise flex-col gap-3 sm:flex-row">
             <ButtonLink href="/signup" size="lg">
               Start free trial <ArrowRight className="size-4" />
             </ButtonLink>
@@ -102,17 +99,7 @@ export function Hero() {
               <Play className="size-4 fill-current" /> See it in action
             </ButtonLink>
           </div>
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6">
-            {metrics.map((m) => (
-              <div key={m.label}>
-                <dt className="sr-only">{m.label}</dt>
-                <dd className="text-2xl font-semibold tracking-tight sm:text-3xl">{m.value}</dd>
-                <p className="mt-1 text-xs leading-snug text-muted" aria-hidden="true">
-                  {m.label}
-                </p>
-              </div>
-            ))}
-          </dl>
+          <HeroMetrics />
         </div>
         <OrbitGraphic />
       </div>

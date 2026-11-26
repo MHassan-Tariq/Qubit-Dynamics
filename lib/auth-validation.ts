@@ -1,4 +1,8 @@
-import { EMAIL_PATTERN, type FieldErrors } from "./users";
+import { loginSchema, signupSchema, validateWith } from "./schemas";
+import type { FieldErrors } from "./constants";
+
+export { PASSWORD_MIN } from "./constants";
+export { DEMO_EMAIL, DEMO_PASSWORD } from "./demo";
 
 export interface LoginInput {
   email: string;
@@ -10,25 +14,10 @@ export interface SignupInput extends LoginInput {
   confirmPassword: string;
 }
 
-export const PASSWORD_MIN = 8;
-export { DEMO_EMAIL, DEMO_PASSWORD } from "./demo";
+export const validateLogin = (input: LoginInput): FieldErrors<"email" | "password"> => validateWith(loginSchema, input);
 
-export function validateLogin(input: LoginInput): FieldErrors<"email" | "password"> {
-  const errors: FieldErrors<"email" | "password"> = {};
-  if (!EMAIL_PATTERN.test(input.email.trim())) errors.email = "Enter a valid email address.";
-  if (!input.password) errors.password = "Enter your password.";
-  return errors;
-}
-
-export function validateSignup(input: SignupInput): FieldErrors<"name" | "email" | "password" | "confirmPassword"> {
-  const errors: FieldErrors<"name" | "email" | "password" | "confirmPassword"> = {};
-  if (!input.name.trim()) errors.name = "Name is required.";
-  if (!EMAIL_PATTERN.test(input.email.trim())) errors.email = "Enter a valid email address.";
-  if (input.password.length < PASSWORD_MIN) errors.password = `Password must be at least ${PASSWORD_MIN} characters.`;
-  else if (!/[A-Za-z]/.test(input.password) || !/\d/.test(input.password)) errors.password = "Use at least one letter and one number.";
-  if (input.confirmPassword !== input.password) errors.confirmPassword = "Passwords do not match.";
-  return errors;
-}
+export const validateSignup = (input: SignupInput): FieldErrors<"name" | "email" | "password" | "confirmPassword"> =>
+  validateWith(signupSchema, input);
 
 /** Only allow in-app absolute paths as post-login targets (blocks open redirects). */
 export function safeRedirectPath(next: string | null | undefined): string {

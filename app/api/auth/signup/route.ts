@@ -22,8 +22,8 @@ export async function POST(req: Request) {
     const account = await repo.createAccount({ name: input.name, email: input.email, passwordHash: await hashPassword(input.password) });
     return sessionResponse(account, 201);
   } catch (err) {
-    // Unique-index race: two signups with the same email at once.
-    if (typeof err === "object" && err !== null && (err as { code?: string }).code === "23505") return fail(409, EXISTS, { email: EXISTS });
+    // Two signups with the same email at once.
+    if (typeof err === "object" && err !== null && (err as { code?: string }).code === "DUPLICATE") return fail(409, EXISTS, { email: EXISTS });
     return serverError(err);
   }
 }

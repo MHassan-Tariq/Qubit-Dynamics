@@ -1,13 +1,17 @@
 "use client";
 
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 import type { Preferences, Profile } from "@/lib/types";
-import { BIO_MAX, validateProfile } from "@/lib/profile";
+import { BIO_MAX } from "@/lib/profile";
+import { preferencesSchema, profileSchema } from "@/lib/schemas";
+import { useSavePreferences, useSaveProfile, useSettings } from "@/lib/queries";
 import { Button } from "@/components/ui/Button";
-import { TextAreaField, TextField } from "@/components/ui/Field";
 import { Card } from "@/components/ui/Card";
+import { TextAreaField, TextField } from "@/components/ui/Field";
 import { Avatar, AVATAR_COLORS } from "./Avatar";
-import { useDashboard } from "./DashboardProvider";
+import { stagger } from "@/lib/motion";
 
 function SettingsCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
@@ -43,35 +47,27 @@ function Switch({ label, description, checked, onChange }: { label: string; desc
   );
 }
 
-function ProfileForm() {
-  const { profile, saveProfile } = useDashboard();
-  const [values, setValues] = useState<Profile>(profile);
-  const [errors, setErrors] = useState<ReturnType<typeof validateProfile>>({});
-  const [saving, setSaving] = useState(false);
-  const color = values.avatarColor ?? AVATAR_COLORS[0];
-  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setValues((p) => ({ ...p, [k]: v }));
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const found = validateProfile(values);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
-    setSaving(true);
-    await saveProfile(values);
-    setSaving(false);
-  }
+function ProfileForm({ initial }: { initial: Profile }) {
+  const save = useSaveProfile();
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<Profile>({ resolver: yupResolver(profileSchema), defaultValues: initial });
+  const [name, bio, color = AVATAR_COLORS[0]] = useWatch({ control, name: ["name", "bio", "avatarColor"] });
 
   return (
     <SettingsCard title="Profile" description="How you appear to teammates across the workspace.">
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form onSubmit={handleSubmit((values) => save.mutateAsync(values).catch(() => undefined))} noValidate className="space-y-5">
         <div className="flex items-center gap-5">
-          <Avatar name={values.name} color={color} size="lg" />
+          <Avatar name={name} color={color} size="lg" />
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Avatar color</legend>
             <div className="flex gap-2">
               {AVATAR_COLORS.map((c) => (
                 <label key={c} className="cursor-pointer">
-                  <input type="radio" name="avatar-color" value={c} checked={color === c} onChange={() => set("avatarColor", c)} className="peer sr-only" aria-label={`Avatar color ${c}`} />
+                  <input type="radio" value={c} aria-label={`Avatar color ${c}`} className="peer sr-only" {...register("avatarColor")} />
                   <span className="block size-7 rounded-full ring-2 ring-transparent ring-offset-2 transition peer-checked:ring-fg peer-focus-visible:ring-qubit-600" style={{ backgroundColor: c }} />
                 </label>
               ))}
@@ -79,14 +75,14 @@ function ProfileForm() {
           </fieldset>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Full name" value={values.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
-          <TextField label="Email" type="email" value={values.email} onChange={(e) => set("email", e.target.value)} error={errors.email} />
+          <TextField label="Full name" error={errors.name?.message} {...register("name")} />
+          <TextField label="Email" type="email" error={errors.email?.message} {...register("email")} />
         </div>
-        <TextField label="Role" value={values.role} onChange={(e) => set("role", e.target.value)} />
-        <TextAreaField label="Bio" value={values.bio} onChange={(e) => set("bio", e.target.value)} error={errors.bio} hint={`${values.bio.length}/${BIO_MAX} characters`} />
+        <TextField label="Role" {...register("role")} />
+        <TextAreaField label="Bio" error={errors.bio?.message} hint={`${bio?.length ?? 0}/${BIO_MAX} characters`} {...register("bio")} />
         <div className="flex justify-end">
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save profile"}
+          <Button type="submit" disabled={save.isPending}>
+            {save.isPending ? "Saving…" : "Save profile"}
           </Button>
         </div>
       </form>
@@ -94,38 +90,35 @@ function ProfileForm() {
   );
 }
 
-function PreferencesForm() {
-  const { preferences, savePreferences } = useDashboard();
-  const [values, setValues] = useState<Preferences>(preferences);
-  const [nameError, setNameError] = useState<string>();
-  const [saving, setSaving] = useState(false);
-  const toggle = (k: keyof Omit<Preferences, "workspaceName">) => (v: boolean) => setValues((p) => ({ ...p, [k]: v }));
+type SwitchKey = Exclude<keyof Preferences, "workspaceName">;
+const SWITCHES: { key: SwitchKey; label: string; description: string }[] = [
+  { key: "weeklyDigest", label: "Weekly digest", description: "A Monday summary of revenue and churn." },
+  { key: "alertEmails", label: "Alert emails", description: "Get emailed when a workflow alert fires." },
+  { key: "productUpdates", label: "Product updates", description: "Occasional news about new features." },
+  { key: "twoFactor", label: "Two-factor authentication", description: "Require a second step when signing in." },
+];
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!values.workspaceName.trim()) {
-      setNameError("Workspace name is required.");
-      return;
-    }
-    setNameError(undefined);
-    setSaving(true);
-    await savePreferences(values);
-    setSaving(false);
-  }
+function PreferencesForm({ initial }: { initial: Preferences }) {
+  const save = useSavePreferences();
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Preferences>({ resolver: yupResolver(preferencesSchema), defaultValues: initial });
 
   return (
     <SettingsCard title="Workspace & preferences" description="Notifications and security for this workspace.">
-      <form onSubmit={submit} noValidate>
-        <TextField label="Workspace name" value={values.workspaceName} onChange={(e) => setValues((p) => ({ ...p, workspaceName: e.target.value }))} error={nameError} />
+      <form onSubmit={handleSubmit((values) => save.mutateAsync(values).catch(() => undefined))} noValidate>
+        <TextField label="Workspace name" error={errors.workspaceName?.message} {...register("workspaceName")} />
         <div className="mt-4 divide-y divide-line">
-          <Switch label="Weekly digest" description="A Monday summary of revenue and churn." checked={values.weeklyDigest} onChange={toggle("weeklyDigest")} />
-          <Switch label="Alert emails" description="Get emailed when a workflow alert fires." checked={values.alertEmails} onChange={toggle("alertEmails")} />
-          <Switch label="Product updates" description="Occasional news about new features." checked={values.productUpdates} onChange={toggle("productUpdates")} />
-          <Switch label="Two-factor authentication" description="Require a second step when signing in." checked={values.twoFactor} onChange={toggle("twoFactor")} />
+          {SWITCHES.map(({ key, label, description }) => (
+            <Controller key={key} name={key} control={control} render={({ field }) => <Switch label={label} description={description} checked={field.value} onChange={field.onChange} />} />
+          ))}
         </div>
         <div className="mt-4 flex justify-end">
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save preferences"}
+          <Button type="submit" disabled={save.isPending}>
+            {save.isPending ? "Saving…" : "Save preferences"}
           </Button>
         </div>
       </form>
@@ -134,12 +127,26 @@ function PreferencesForm() {
 }
 
 export function SettingsView() {
-  const { loading } = useDashboard();
-  if (loading) return <div aria-busy="true" className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-fg/5" />;
+  const { data, isPending, isError, refetch } = useSettings();
+  if (isError) {
+    return (
+      <Card padding="lg" className="mx-auto max-w-3xl text-center">
+        <p className="font-medium">Couldn&apos;t load your settings</p>
+        <Button variant="secondary" size="sm" className="mt-4" onClick={() => refetch()}>
+          Try again
+        </Button>
+      </Card>
+    );
+  }
+  if (isPending) return <div aria-busy="true" className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-fg/5" />;
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <ProfileForm />
-      <PreferencesForm />
+    <div className="mx-auto max-w-3xl space-y-8">
+      <div style={stagger(0)} className="animate-rise">
+        <ProfileForm initial={data.profile} />
+      </div>
+      <div style={stagger(1, 120)} className="animate-rise">
+        <PreferencesForm initial={data.preferences} />
+      </div>
     </div>
   );
 }

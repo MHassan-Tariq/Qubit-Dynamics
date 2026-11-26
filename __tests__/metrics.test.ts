@@ -1,5 +1,5 @@
 import { sliceRange, summarize, formatCurrency, formatCompact, percentChange } from "@/lib/metrics";
-import type { RevenuePoint, User } from "@/lib/types";
+import type { RevenuePoint } from "@/lib/types";
 
 const series: RevenuePoint[] = Array.from({ length: 12 }, (_, i) => ({
   month: `2026-${String(i + 1).padStart(2, "0")}`,
@@ -8,12 +8,7 @@ const series: RevenuePoint[] = Array.from({ length: 12 }, (_, i) => ({
   churned: 2,
 }));
 
-const users: User[] = [
-  { id: "1", name: "A", email: "a@x.co", role: "Admin", status: "Active", joinedAt: "2025-01-01", lastActive: "2026-11-01" },
-  { id: "2", name: "B", email: "b@x.co", role: "Viewer", status: "Active", joinedAt: "2025-01-01", lastActive: "2026-11-01" },
-  { id: "3", name: "C", email: "c@x.co", role: "Viewer", status: "Suspended", joinedAt: "2025-01-01", lastActive: "2026-11-01" },
-  { id: "4", name: "D", email: "d@x.co", role: "Viewer", status: "Invited", joinedAt: "2025-01-01", lastActive: "2026-11-01" },
-];
+const counts = { active: 2, total: 4 };
 
 describe("percentChange", () => {
   it("computes growth and guards divide-by-zero", () => {
@@ -35,7 +30,7 @@ describe("sliceRange", () => {
 });
 
 describe("summarize", () => {
-  const s = summarize(series, users, 6);
+  const s = summarize(series, counts, 6);
   it("totals revenue for the selected window", () => {
     expect(s.totalRevenue).toBe(7000 + 8000 + 9000 + 10000 + 11000 + 12000);
   });
@@ -56,7 +51,7 @@ describe("summarize", () => {
     expect(s.retention).toBeLessThanOrEqual(100);
   });
   it("has zero trend when there is no preceding window", () => {
-    expect(summarize(series, users, 12).revenueTrend).toBe(0);
+    expect(summarize(series, counts, 12).revenueTrend).toBe(0);
   });
 });
 

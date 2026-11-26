@@ -6,10 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ChevronsLeft, LayoutDashboard, LogOut, Menu, Settings, Users, X, type LucideIcon } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui/Logo";
 import { Avatar } from "./Avatar";
+import { stagger } from "@/lib/motion";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Toaster } from "./Toaster";
-import * as api from "@/lib/api";
-import { useDashboard } from "./DashboardProvider";
+import { useLogout, useMe, useSettings } from "@/lib/queries";
 
 interface NavItem {
   href: string;
@@ -28,7 +28,7 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: (
   const pathname = usePathname();
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-1">
-      {navItems.map(({ href, label, icon: Icon }) => {
+      {navItems.map(({ href, label, icon: Icon }, i) => {
         const active = pathname === href;
         return (
           <Link
@@ -37,7 +37,8 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: (
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             title={collapsed ? label : undefined}
-            className={`group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
+            style={stagger(i, 70, 100)}
+            className={`group relative flex animate-slide-in h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
               active ? "bg-white/10 text-white" : "text-white/55 hover:bg-white/5 hover:text-white"
             } ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
           >
@@ -99,11 +100,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, account } = useDashboard();
-  const displayName = account?.name ?? profile.name;
+  const { data: account } = useMe();
+  const { data: settings } = useSettings();
+  const logout = useLogout();
+  const profile = settings?.profile;
+  const displayName = account?.name ?? profile?.name ?? "";
 
   async function signOut() {
-    await api.logout().catch(() => undefined);
+    await logout.mutateAsync().catch(() => undefined);
     router.push("/login");
     router.refresh();
   }
@@ -135,7 +139,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       )}
 
       <div className={`transition-[padding] duration-300 ${collapsed ? "lg:pl-[76px]" : "lg:pl-64"}`}>
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-paper/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-paper/85 px-4 backdrop-blur-xl sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -151,9 +155,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <div className="hidden text-right text-sm leading-tight sm:block">
               <p className="font-medium">{displayName}</p>
-              <p className="text-xs text-muted">{account?.email ?? profile.role}</p>
+              <p className="text-xs text-muted">{account?.email ?? profile?.role}</p>
             </div>
-            <Avatar name={displayName} color={profile.avatarColor} />
+            <Avatar name={displayName} color={profile?.avatarColor} />
             <button
               type="button"
               onClick={signOut}
@@ -165,7 +169,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">{children}</main>
       </div>
       <Toaster />
     </div>

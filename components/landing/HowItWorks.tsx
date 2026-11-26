@@ -18,13 +18,14 @@ export function HowItWorks() {
           </h2>
         </Reveal>
 
+        <Reveal variant="bare">
         <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           <div className="absolute left-[22px] top-6 h-[calc(100%-3rem)] w-px bg-white/10 sm:hidden" aria-hidden="true" />
-          <div className="absolute left-6 right-6 top-[22px] hidden h-px bg-gradient-to-r from-volt/60 via-white/15 to-transparent lg:block" aria-hidden="true" />
+          <div className="draw-x absolute left-6 right-6 top-[22px] hidden h-px bg-gradient-to-r from-volt/60 via-white/15 to-transparent lg:block" aria-hidden="true" />
           {steps.map((s, i) => (
             <li key={s.title}>
               <Reveal delay={i * 100} className="relative pl-14 sm:pl-0">
-                <span className="absolute left-0 top-0 grid size-11 place-items-center rounded-full bg-ink-3 font-mono text-sm text-volt ring-1 ring-white/15 sm:static">
+                <span style={{ "--reveal-delay": `${300 + i * 150}ms` } as React.CSSProperties} className="pop-in absolute left-0 top-0 grid size-11 place-items-center rounded-full bg-ink-3 font-mono text-sm text-volt ring-1 ring-white/15 sm:static">
                   0{i + 1}
                 </span>
                 <h3 className="text-xl font-semibold tracking-tight sm:mt-6">{s.title}</h3>
@@ -33,6 +34,7 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
+        </Reveal>
       </div>
     </section>
   );

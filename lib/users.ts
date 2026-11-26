@@ -1,7 +1,9 @@
-import type { Role, User, UserInput, UserStatus } from "./types";
+import type { Role, User, UserInput, UserStatus, Paginated } from "./types";
+import { userSchema, validateWith } from "./schemas";
 
-export const ROLES: Role[] = ["Admin", "Manager", "Analyst", "Viewer"];
-export const STATUSES: UserStatus[] = ["Active", "Invited", "Suspended"];
+export { ROLES, STATUSES, EMAIL_PATTERN } from "./constants";
+export type { FieldErrors } from "./constants";
+import { ROLES, STATUSES, type FieldErrors } from "./constants";
 
 export interface UserFilters {
   query: string;
@@ -9,7 +11,14 @@ export interface UserFilters {
   status: UserStatus | "all";
 }
 
+export interface UserQuery extends UserFilters {
+  page: number;
+  pageSize: number;
+}
+
 export const EMPTY_FILTERS: UserFilters = { query: "", role: "all", status: "all" };
+export const DEFAULT_PAGE_SIZE = 10;
+export const MAX_PAGE_SIZE = 50;
 
 export function hasActiveFilters(f: UserFilters): boolean {
   return f.query.trim() !== "" || f.role !== "all" || f.status !== "all";
@@ -25,54 +34,36 @@ export function filterUsers(users: User[], f: UserFilters): User[] {
   });
 }
 
-export type UsersAction =
-  | { type: "set"; users: User[] }
-  | { type: "add"; user: User }
-  | { type: "update"; id: string; changes: Partial<UserInput> }
-  | { type: "remove"; id: string }
-  | { type: "restore"; user: User; index: number };
-
-export function usersReducer(state: User[], action: UsersAction): User[] {
-  switch (action.type) {
-    case "set":
-      return action.users;
-    case "add":
-      return [action.user, ...state];
-    case "update":
-      return state.map((u) => (u.id === action.id ? { ...u, ...action.changes } : u));
-    case "remove":
-      return state.filter((u) => u.id !== action.id);
-    case "restore": {
-      const next = [...state];
-      next.splice(Math.min(action.index, next.length), 0, action.user);
-      return next;
-    }
-  }
+/** Filter, then return one page. An out-of-range page is clamped (e.g. after deleting the last row of the last page). */
+export function queryUsers(users: User[], q: UserQuery): Paginated<User> {
+  const filtered = filterUsers(users, q);
+  const pageSize = Math.min(Math.max(1, Math.floor(q.pageSize)), MAX_PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(Math.max(1, Math.floor(q.page)), totalPages);
+  return { items: filtered.slice((page - 1) * pageSize, page * pageSize), total: filtered.length, page, pageSize, totalPages };
 }
 
-export type FieldErrors<K extends string> = Partial<Record<K, string>>;
+const toInt = (v: string | null, fallback: number) => {
+  const n = Number.parseInt(v ?? "", 10);
+  return Number.isFinite(n) ? n : fallback;
+};
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Parses and sanitises ?page=&pageSize=&q=&role=&status= (never trusts the client). */
+export function parseUserQuery(params: URLSearchParams): UserQuery {
+  const role = params.get("role");
+  const status = params.get("status");
+  return {
+    page: Math.max(1, toInt(params.get("page"), 1)),
+    pageSize: toInt(params.get("pageSize"), DEFAULT_PAGE_SIZE) >= 1 ? Math.min(toInt(params.get("pageSize"), DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE) : DEFAULT_PAGE_SIZE,
+    query: (params.get("q") ?? "").trim().slice(0, 100),
+    role: (ROLES as string[]).includes(role ?? "") ? (role as Role) : "all",
+    status: (STATUSES as string[]).includes(status ?? "") ? (status as UserStatus) : "all",
+  };
+}
 
-/** Format checks only (no uniqueness); shared by the UI and the API routes. */
+/** Format checks (Yup); uniqueness of the email is checked by the API. */
 export function validateUserFields(input: UserInput): FieldErrors<"name" | "email"> {
-  const errors: FieldErrors<"name" | "email"> = {};
-  if (!input.name.trim()) errors.name = "Name is required.";
-  if (!EMAIL_PATTERN.test(input.email.trim().toLowerCase())) errors.email = "Enter a valid email address.";
-  return errors;
+  return validateWith<"name" | "email">(userSchema, input);
 }
 
 export const DUPLICATE_EMAIL = "A user with this email already exists.";
-
-export function validateUserInput(
-  input: UserInput,
-  existing: User[],
-  editingId?: string,
-): FieldErrors<"name" | "email"> {
-  const errors = validateUserFields(input);
-  const email = input.email.trim().toLowerCase();
-  if (!errors.email && existing.some((u) => u.id !== editingId && u.email.toLowerCase() === email)) {
-    errors.email = DUPLICATE_EMAIL;
-  }
-  return errors;
-}

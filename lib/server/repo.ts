@@ -1,77 +1,118 @@
-import type { Preferences, Profile, RevenuePoint, User, UserInput } from "@/lib/types";
+import type { Paginated, Preferences, Profile, RevenuePoint, User, UserInput, UserSummary } from "@/lib/types";
 import { defaultPreferences, defaultProfile } from "@/lib/data/defaults";
-import { getPool } from "./db";
+import { revenueSeries } from "@/lib/data/revenue";
+import { seedUsers } from "@/lib/data/users";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
+import { queryUsers, type UserQuery } from "@/lib/users";
+import { hashPassword } from "./password";
 
-interface UserRow {
+/**
+ * Mock backend. All data lives in this module's memory (no database): it is seeded on first use
+ * and resets when the server restarts. The store hangs off globalThis so Next.js hot reload
+ * doesn't wipe it during development. Every function is async to match what a real backend exposes.
+ */
+interface StoredAccount {
   id: string;
   name: string;
   email: string;
-  role: User["role"];
-  status: User["status"];
-  joined_at: string;
-  last_active: string;
+  passwordHash: string;
 }
 
-const USER_COLUMNS = "id, name, email, role, status, joined_at::text, last_active::text";
+interface Store {
+  users: User[];
+  revenue: RevenuePoint[];
+  profile: Profile;
+  preferences: Preferences;
+  accounts: StoredAccount[];
+  seeded?: Promise<void>;
+}
 
-const toUser = (r: UserRow): User => ({
-  id: r.id,
-  name: r.name,
-  email: r.email,
-  role: r.role,
-  status: r.status,
-  joinedAt: r.joined_at,
-  lastActive: r.last_active,
-});
+const g = globalThis as unknown as { __qdStore?: Store };
 
-export async function listUsers(): Promise<User[]> {
-  const { rows } = await getPool().query<UserRow>(`select ${USER_COLUMNS} from app_users order by seq desc`);
-  return rows.map(toUser);
+function store(): Store {
+  g.__qdStore ??= {
+    users: seedUsers.map((u) => ({ ...u })),
+    revenue: revenueSeries.map((p) => ({ ...p })),
+    profile: { ...defaultProfile },
+    preferences: { ...defaultPreferences },
+    accounts: [],
+  };
+  return g.__qdStore;
+}
+
+/** The demo account is hashed once, lazily, the first time accounts are touched. */
+async function ready(): Promise<Store> {
+  const s = store();
+  s.seeded ??= hashPassword(DEMO_PASSWORD).then((passwordHash) => {
+    s.accounts.push({ id: "acc_demo", name: "Nadia Khan", email: DEMO_EMAIL, passwordHash });
+  });
+  await s.seeded;
+  return s;
+}
+
+const norm = (email: string) => email.trim().toLowerCase();
+
+// ---- users -----------------------------------------------------------------------------
+
+export async function listUsersPage(query: UserQuery): Promise<Paginated<User>> {
+  return queryUsers(store().users, query);
+}
+
+export async function userSummary(): Promise<UserSummary> {
+  const { users } = store();
+  return {
+    total: users.length,
+    active: users.filter((u) => u.status === "Active").length,
+    recent: [...users].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt)).slice(0, 5),
+  };
+}
+
+export async function emailTaken(email: string, exceptId?: string): Promise<boolean> {
+  return store().users.some((u) => u.id !== exceptId && norm(u.email) === norm(email));
 }
 
 export async function createUser(input: UserInput): Promise<User> {
-  const id = `u_${crypto.randomUUID().slice(0, 8)}`;
-  const { rows } = await getPool().query<UserRow>(
-    `insert into app_users (id, name, email, role, status, joined_at, last_active)
-     values ($1, $2, $3, $4, $5, current_date, current_date)
-     returning ${USER_COLUMNS}`,
-    [id, input.name.trim(), input.email.trim().toLowerCase(), input.role, input.status],
-  );
-  return toUser(rows[0]);
+  const today = new Date().toISOString().slice(0, 10);
+  const user: User = {
+    id: `u_${crypto.randomUUID().slice(0, 8)}`,
+    name: input.name.trim(),
+    email: norm(input.email),
+    role: input.role,
+    status: input.status,
+    joinedAt: today,
+    lastActive: today,
+  };
+  store().users.unshift(user);
+  return user;
 }
 
 export async function updateUser(id: string, input: UserInput): Promise<User | null> {
-  const { rows } = await getPool().query<UserRow>(
-    `update app_users set name = $2, email = $3, role = $4, status = $5
-     where id = $1 returning ${USER_COLUMNS}`,
-    [id, input.name.trim(), input.email.trim().toLowerCase(), input.role, input.status],
-  );
-  return rows[0] ? toUser(rows[0]) : null;
+  const user = store().users.find((u) => u.id === id);
+  if (!user) return null;
+  Object.assign(user, { name: input.name.trim(), email: norm(input.email), role: input.role, status: input.status });
+  return { ...user };
 }
 
 /** Re-creates a user with its original id and dates (used by "Undo delete"). */
 export async function restoreUser(user: User): Promise<User> {
-  const { rows } = await getPool().query<UserRow>(
-    `insert into app_users (id, name, email, role, status, joined_at, last_active)
-     values ($1, $2, $3, $4, $5, $6, $7)
-     on conflict (id) do update set name = excluded.name, email = excluded.email,
-       role = excluded.role, status = excluded.status
-     returning ${USER_COLUMNS}`,
-    [user.id, user.name.trim(), user.email.trim().toLowerCase(), user.role, user.status, user.joinedAt, user.lastActive],
-  );
-  return toUser(rows[0]);
+  const s = store();
+  s.users = s.users.filter((u) => u.id !== user.id);
+  const restored = { ...user, name: user.name.trim(), email: norm(user.email) };
+  s.users.unshift(restored);
+  return restored;
 }
 
 export async function deleteUser(id: string): Promise<boolean> {
-  const result = await getPool().query("delete from app_users where id = $1", [id]);
-  return (result.rowCount ?? 0) > 0;
+  const s = store();
+  const before = s.users.length;
+  s.users = s.users.filter((u) => u.id !== id);
+  return s.users.length < before;
 }
 
+// ---- revenue & settings ----------------------------------------------------------------
+
 export async function listRevenue(): Promise<RevenuePoint[]> {
-  const { rows } = await getPool().query<{ month: string; revenue: number; new_customers: number; churned: number }>(
-    "select month, revenue, new_customers, churned from revenue_points order by month asc",
-  );
-  return rows.map((r) => ({ month: r.month, revenue: r.revenue, newCustomers: r.new_customers, churned: r.churned }));
+  return store().revenue.map((p) => ({ ...p }));
 }
 
 export interface Settings {
@@ -80,30 +121,18 @@ export interface Settings {
 }
 
 export async function getSettings(): Promise<Settings> {
-  const { rows } = await getPool().query<{ profile: Profile; preferences: Preferences }>(
-    "select profile, preferences from workspace_settings where id = 1",
-  );
-  return rows[0] ?? { profile: defaultProfile, preferences: defaultPreferences };
+  const s = store();
+  return { profile: { ...s.profile }, preferences: { ...s.preferences } };
 }
 
 export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
-  const current = await getSettings();
-  const next: Settings = { profile: patch.profile ?? current.profile, preferences: patch.preferences ?? current.preferences };
-  await getPool().query(
-    `insert into workspace_settings (id, profile, preferences) values (1, $1, $2)
-     on conflict (id) do update set profile = excluded.profile, preferences = excluded.preferences`,
-    [JSON.stringify(next.profile), JSON.stringify(next.preferences)],
-  );
-  return next;
+  const s = store();
+  if (patch.profile) s.profile = { ...patch.profile };
+  if (patch.preferences) s.preferences = { ...patch.preferences };
+  return getSettings();
 }
 
-export async function emailTaken(email: string, exceptId?: string): Promise<boolean> {
-  const { rows } = await getPool().query(
-    "select 1 from app_users where lower(email) = lower($1) and ($2::text is null or id <> $2) limit 1",
-    [email.trim(), exceptId ?? null],
-  );
-  return rows.length > 0;
-}
+// ---- accounts (login) ------------------------------------------------------------------
 
 export interface Account {
   id: string;
@@ -116,18 +145,22 @@ export interface AccountWithHash extends Account {
 }
 
 export async function findAccountByEmail(email: string): Promise<AccountWithHash | null> {
-  const { rows } = await getPool().query<{ id: string; name: string; email: string; password_hash: string }>(
-    "select id, name, email, password_hash from accounts where lower(email) = lower($1)",
-    [email.trim()],
-  );
-  return rows[0] ? { id: rows[0].id, name: rows[0].name, email: rows[0].email, passwordHash: rows[0].password_hash } : null;
+  const s = await ready();
+  const found = s.accounts.find((a) => norm(a.email) === norm(email));
+  return found ? { ...found } : null;
 }
 
 export async function createAccount(input: { name: string; email: string; passwordHash: string }): Promise<Account> {
-  const id = `acc_${crypto.randomUUID().slice(0, 12)}`;
-  const { rows } = await getPool().query<Account>(
-    "insert into accounts (id, name, email, password_hash) values ($1, $2, $3, $4) returning id, name, email",
-    [id, input.name.trim(), input.email.trim().toLowerCase(), input.passwordHash],
-  );
-  return rows[0];
+  const s = await ready();
+  if (s.accounts.some((a) => norm(a.email) === norm(input.email))) {
+    throw Object.assign(new Error("duplicate account"), { code: "DUPLICATE" });
+  }
+  const account: StoredAccount = {
+    id: `acc_${crypto.randomUUID().slice(0, 12)}`,
+    name: input.name.trim(),
+    email: norm(input.email),
+    passwordHash: input.passwordHash,
+  };
+  s.accounts.push(account);
+  return { id: account.id, name: account.name, email: account.email };
 }

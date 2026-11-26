@@ -13,11 +13,12 @@ interface Payload extends Session {
   exp: number;
 }
 
-/** AUTH_SECRET is preferred; DATABASE_URL (itself a secret) is a fallback so a fresh deploy still works. */
+// Used only when AUTH_SECRET is not set, so a fresh clone or deploy still works. It is public (it is in the
+// repo), so set AUTH_SECRET to a long random value for anything beyond a demo.
+const FALLBACK_SECRET = "qubit-dynamics-demo-secret-change-me";
+
 function secret(): string {
-  const s = process.env.AUTH_SECRET ?? process.env.DATABASE_URL;
-  if (!s) throw new Error("AUTH_SECRET is not set.");
-  return s;
+  return process.env.AUTH_SECRET || FALLBACK_SECRET;
 }
 
 const sign = (body: string) => createHmac("sha256", secret()).update(body).digest("base64url");

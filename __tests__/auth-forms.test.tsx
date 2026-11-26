@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { ApiError } from "@/lib/api-error";
@@ -6,9 +6,10 @@ import { ApiError } from "@/lib/api-error";
 const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
-vi.mock("@/lib/api", () => ({ login: vi.fn(), signup: vi.fn() }));
+vi.mock("@/lib/api", async () => (await import("./helpers/fake-api")).fakeApi);
 
 import * as api from "@/lib/api";
+import { renderWithProviders } from "./helpers/render";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { SignupForm } from "@/components/auth/SignupForm";
 
@@ -17,9 +18,9 @@ beforeEach(() => vi.clearAllMocks());
 describe("LoginForm", () => {
   it("shows validation errors and does not call the API", async () => {
     const user = userEvent.setup();
-    render(<LoginForm />);
+    renderWithProviders(<LoginForm />);
     await user.click(screen.getByRole("button", { name: "Log in" }));
-    expect(screen.getByText("Enter a valid email address.")).toBeInTheDocument();
+    expect(await screen.findByText("Enter a valid email address.")).toBeInTheDocument();
     expect(screen.getByText("Enter your password.")).toBeInTheDocument();
     expect(api.login).not.toHaveBeenCalled();
   });
@@ -27,7 +28,7 @@ describe("LoginForm", () => {
   it("logs in and goes to the dashboard (or the safe `next` path)", async () => {
     vi.mocked(api.login).mockResolvedValue({ name: "Jo", email: "jo@x.co" });
     const user = userEvent.setup();
-    render(<LoginForm next="/dashboard/users" />);
+    renderWithProviders(<LoginForm next="/dashboard/users" />);
     await user.type(screen.getByLabelText("Email"), "jo@x.co");
     await user.type(screen.getByLabelText("Password"), "Passw0rdX");
     await user.click(screen.getByRole("button", { name: "Log in" }));
@@ -38,7 +39,7 @@ describe("LoginForm", () => {
   it("shows the server's error for bad credentials", async () => {
     vi.mocked(api.login).mockRejectedValue(new ApiError(401, "Incorrect email or password."));
     const user = userEvent.setup();
-    render(<LoginForm />);
+    renderWithProviders(<LoginForm />);
     await user.type(screen.getByLabelText("Email"), "jo@x.co");
     await user.type(screen.getByLabelText("Password"), "nope");
     await user.click(screen.getByRole("button", { name: "Log in" }));
@@ -48,7 +49,7 @@ describe("LoginForm", () => {
 
   it("toggles password visibility and can fill the demo account", async () => {
     const user = userEvent.setup();
-    render(<LoginForm />);
+    renderWithProviders(<LoginForm />);
     const pw = screen.getByLabelText("Password");
     expect(pw).toHaveAttribute("type", "password");
     await user.click(screen.getByRole("button", { name: "Show password" }));
@@ -68,11 +69,11 @@ describe("SignupForm", () => {
 
   it("validates password strength and confirmation", async () => {
     const user = userEvent.setup();
-    render(<SignupForm />);
+    renderWithProviders(<SignupForm />);
     await user.type(screen.getByLabelText("Password"), "short");
     await user.type(screen.getByLabelText("Confirm password"), "other");
     await user.click(screen.getByRole("button", { name: "Create account" }));
-    expect(screen.getByText(/at least 8 characters/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/at least 8 characters/i)).length).toBeGreaterThan(0);
     expect(screen.getByText("Passwords do not match.")).toBeInTheDocument();
     expect(api.signup).not.toHaveBeenCalled();
   });
@@ -80,7 +81,7 @@ describe("SignupForm", () => {
   it("creates the account and redirects to the dashboard", async () => {
     vi.mocked(api.signup).mockResolvedValue({ name: "Jo Park", email: "jo@park.co" });
     const user = userEvent.setup();
-    render(<SignupForm />);
+    renderWithProviders(<SignupForm />);
     await fill(user);
     await user.click(screen.getByRole("button", { name: "Create account" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
@@ -90,7 +91,7 @@ describe("SignupForm", () => {
   it("shows a field error when the email is already registered", async () => {
     vi.mocked(api.signup).mockRejectedValue(new ApiError(409, "exists", { email: "An account with this email already exists." }));
     const user = userEvent.setup();
-    render(<SignupForm />);
+    renderWithProviders(<SignupForm />);
     await fill(user);
     await user.click(screen.getByRole("button", { name: "Create account" }));
     expect(await screen.findByText("An account with this email already exists.")).toBeInTheDocument();

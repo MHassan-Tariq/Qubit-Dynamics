@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
-import * as api from "@/lib/api";
+import { useLogin } from "@/lib/queries";
+import { loginSchema } from "@/lib/schemas";
 import { ApiError } from "@/lib/api-error";
-import { DEMO_EMAIL, DEMO_PASSWORD, safeRedirectPath, validateLogin } from "@/lib/auth-validation";
+import { DEMO_EMAIL, DEMO_PASSWORD, safeRedirectPath, type LoginInput } from "@/lib/auth-validation";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
 import { PasswordField } from "@/components/ui/PasswordField";
@@ -14,27 +16,25 @@ import { AuthShell } from "./AuthShell";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
-  const [values, setValues] = useState({ email: "", password: "" });
-  const [errors, setErrors] = useState<ReturnType<typeof validateLogin>>({});
-  const [formError, setFormError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const login = useLogin();
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    clearErrors,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({ resolver: yupResolver(loginSchema), defaultValues: { email: "", password: "" } });
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const found = validateLogin(values);
-    setErrors(found);
-    setFormError(undefined);
-    if (Object.keys(found).length > 0) return;
-    setBusy(true);
+  const submit = handleSubmit(async (values) => {
     try {
-      await api.login(values);
+      await login.mutateAsync(values);
       router.push(safeRedirectPath(next));
       router.refresh();
     } catch (err) {
-      setBusy(false);
-      setFormError(err instanceof ApiError ? err.message : "Couldn't log in. Please try again.");
+      setError("root", { message: err instanceof ApiError ? err.message : "Couldn't log in. Please try again." });
     }
-  }
+  });
 
   return (
     <AuthShell
@@ -50,15 +50,15 @@ export function LoginForm({ next }: { next?: string }) {
       }
     >
       <form onSubmit={submit} noValidate className="space-y-4">
-        <TextField label="Email" type="email" autoComplete="email" value={values.email} onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))} error={errors.email} />
-        <PasswordField label="Password" autoComplete="current-password" value={values.password} onChange={(e) => setValues((v) => ({ ...v, password: e.target.value }))} error={errors.password} />
-        {formError && (
+        <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+        <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
+        {errors.root?.message && (
           <p role="alert" className="rounded-xl bg-danger-bg px-3.5 py-2.5 text-sm text-danger">
-            {formError}
+            {errors.root.message}
           </p>
         )}
-        <Button type="submit" size="lg" className="w-full" disabled={busy}>
-          {busy ? "Logging in…" : "Log in"}
+        <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Logging in…" : "Log in"}
         </Button>
       </form>
 
@@ -74,9 +74,9 @@ export function LoginForm({ next }: { next?: string }) {
           size="sm"
           className="mt-3"
           onClick={() => {
-            setValues({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
-            setErrors({});
-            setFormError(undefined);
+            setValue("email", DEMO_EMAIL);
+            setValue("password", DEMO_PASSWORD);
+            clearErrors();
           }}
         >
           Use demo account

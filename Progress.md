@@ -10,8 +10,9 @@
 - [x] Dashboard (`/dashboard`, `/users`, `/settings`)
 - [x] Phase 3 — polish & responsive pass (CSS-level; verify visually on device)
 - [x] Phase 4 — lint / typecheck / test / build green
-- [x] Neon Postgres wired in (schema, seed, API routes) and verified end to end
-- [ ] Pushed to GitHub, deployed to Vercel (set `DATABASE_URL` in Vercel)
+- [x] Mock API (in-memory) replaces the database; TanStack Query, React Hook Form + Yup, debounced search, backend pagination
+- [x] Animations across landing and admin pages
+- [ ] Pushed to GitHub, deployed to Vercel
 
 ## TDD status
 
@@ -30,14 +31,17 @@
 | Password hashing + session tokens | `__tests__/auth-server.test.ts` | green ✔ |
 | API routes (session guard, users, settings, revenue, auth) | `__tests__/api-routes.test.ts` | green ✔ |
 | Login / signup forms | `__tests__/auth-forms.test.tsx` | green ✔ |
+| Yup schemas | `__tests__/schemas.test.ts` | green ✔ |
+| Debounce hook | `__tests__/debounce.test.ts` | green ✔ |
+| Pagination (logic + component) | `__tests__/pagination.test.tsx` | green ✔ |
 
-Result: **13 files, 94 tests passing.** `lint`, `typecheck` and `build` are clean.
+Result: **16 files, 124 tests passing.** `lint`, `typecheck` and `build` are clean.
 
 Legend: pending → failing (red) → passing (green) → refactored.
 
 ## Deployment readiness
 
-Code is deployment-ready. It needs `DATABASE_URL` set in Vercel. Remaining manual steps: push to GitHub, deploy, and add the live URL below.
+Code is deployment-ready: no database and no required environment variables (`AUTH_SECRET` is recommended). Remaining manual steps: push to GitHub, deploy, and add the live URL below.
 
 - GitHub: _pending_
 - Live URL: _pending_

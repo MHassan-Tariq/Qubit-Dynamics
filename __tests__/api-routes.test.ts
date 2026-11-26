@@ -7,6 +7,7 @@ import { hashPassword } from "@/lib/server/password";
 vi.mock("@/lib/server/repo");
 import * as repo from "@/lib/server/repo";
 import { GET as listUsers, POST as createUser } from "@/app/api/users/route";
+import { GET as getSummary } from "@/app/api/users/summary/route";
 import { PATCH, PUT, DELETE } from "@/app/api/users/[id]/route";
 import { GET as getRevenue } from "@/app/api/revenue/route";
 import { GET as getSettings, PUT as putSettings } from "@/app/api/settings/route";
@@ -30,11 +31,13 @@ function req(method: string, body?: unknown, authed = true) {
   if (authed) headers.cookie = `${SESSION_COOKIE}=${token()}`;
   return new Request("http://localhost/api", { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
 }
+const authHeader = () => ({ cookie: `${SESSION_COOKIE}=${token()}` });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
 describe("session guard (every data route)", () => {
   it("returns 401 without a valid session cookie", async () => {
     expect((await listUsers(req("GET", undefined, false))).status).toBe(401);
+    expect((await getSummary(req("GET", undefined, false))).status).toBe(401);
     expect((await createUser(req("POST", valid, false))).status).toBe(401);
     expect((await PATCH(req("PATCH", valid, false), ctx("u1"))).status).toBe(401);
     expect((await PUT(req("PUT", user, false), ctx("u1"))).status).toBe(401);
@@ -42,7 +45,7 @@ describe("session guard (every data route)", () => {
     expect((await getRevenue(req("GET", undefined, false))).status).toBe(401);
     expect((await getSettings(req("GET", undefined, false))).status).toBe(401);
     expect((await putSettings(req("PUT", {}, false))).status).toBe(401);
-    expect(mocked.listUsers).not.toHaveBeenCalled();
+    expect(mocked.listUsersPage).not.toHaveBeenCalled();
   });
   it("returns 401 for a forged cookie", async () => {
     const r = new Request("http://localhost/api", { headers: { cookie: `${SESSION_COOKIE}=forged.value` } });
@@ -51,18 +54,32 @@ describe("session guard (every data route)", () => {
 });
 
 describe("/api/users", () => {
-  it("GET lists users", async () => {
-    mocked.listUsers.mockResolvedValue([user]);
-    const res = await listUsers(req("GET"));
+  const page = { items: [user], total: 1, page: 1, pageSize: 10, totalPages: 1 };
+
+  it("GET returns a paginated page, passing parsed query params to the data layer", async () => {
+    mocked.listUsersPage.mockResolvedValue(page);
+    const res = await listUsers(new Request("http://localhost/api/users?page=2&pageSize=5&q=amara&role=Admin&status=Active", { headers: authHeader() }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual([user]);
+    expect(await res.json()).toEqual(page);
+    expect(mocked.listUsersPage).toHaveBeenCalledWith({ page: 2, pageSize: 5, query: "amara", role: "Admin", status: "Active" });
+  });
+  it("GET sanitises hostile pagination params", async () => {
+    mocked.listUsersPage.mockResolvedValue(page);
+    await listUsers(new Request("http://localhost/api/users?page=-3&pageSize=9999&role=Root", { headers: authHeader() }));
+    expect(mocked.listUsersPage).toHaveBeenCalledWith({ page: 1, pageSize: 50, query: "", role: "all", status: "all" });
   });
   it("GET returns a generic 500 and hides the internal error", async () => {
-    mocked.listUsers.mockRejectedValue(new Error("connection string postgres://secret"));
+    mocked.listUsersPage.mockRejectedValue(new Error("internal detail: secret-token"));
     vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await listUsers(req("GET"));
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain("secret");
+  });
+  it("GET /summary returns counts and recent users", async () => {
+    mocked.userSummary.mockResolvedValue({ total: 12, active: 9, recent: [user] });
+    const res = await getSummary(req("GET"));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ total: 12, active: 9, recent: [user] });
   });
   it("POST creates a user (201)", async () => {
     mocked.emailTaken.mockResolvedValue(false);

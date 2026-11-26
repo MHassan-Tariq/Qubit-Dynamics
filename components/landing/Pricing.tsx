@@ -54,7 +54,7 @@ export function Pricing() {
               <article
                 aria-label={`${tier.name} plan`}
                 className={`relative flex h-full flex-col rounded-3xl p-7 transition duration-300 hover:-translate-y-1 ${
-                  dark ? "bg-ink text-white shadow-pop ring-1 ring-qubit-500/60 lg:-my-3 lg:py-10" : "bg-surface ring-1 ring-line hover:shadow-card"
+                  dark ? "animate-glow bg-ink text-white shadow-pop ring-1 ring-qubit-500/60 lg:-my-3 lg:py-10" : "bg-surface ring-1 ring-line hover:shadow-card"
                 }`}
               >
                 {dark && (
@@ -63,7 +63,9 @@ export function Pricing() {
                 <h3 className="text-lg font-semibold">{tier.name}</h3>
                 <p className={`mt-1 min-h-10 text-sm ${dark ? "text-white/60" : "text-muted"}`}>{tier.tagline}</p>
                 <p className="mt-6 flex items-baseline gap-1.5">
-                  <span className="text-5xl font-semibold tracking-tight">{price}</span>
+                  <span key={`${tier.id}-${period}`} className="inline-block animate-swap text-5xl font-semibold tracking-tight">
+                    {price}
+                  </span>
                   {price !== "Custom" && <span className={`text-sm ${dark ? "text-white/50" : "text-muted"}`}>/ seat / mo</span>}
                 </p>
                 <p className={`mt-1 h-5 text-xs ${dark ? "text-white/50" : "text-muted"}`}>

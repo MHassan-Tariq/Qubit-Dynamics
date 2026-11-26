@@ -1,9 +1,10 @@
-import type { Preferences, Profile, RevenuePoint, User, UserInput } from "./types";
+import type { Paginated, Preferences, Profile, RevenuePoint, User, UserInput, UserSummary } from "./types";
+import type { UserQuery } from "./users";
 import { ApiError } from "./api-error";
 import type { LoginInput, SignupInput } from "./auth-validation";
 
 /**
- * Client for the Next.js route handlers in app/api (backed by Neon Postgres).
+ * Client for the mock backend: the Next.js route handlers in app/api (in-memory data, no database).
  * Components only talk to this module, never to fetch directly.
  */
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -42,7 +43,14 @@ export const signup = (input: SignupInput) => request<AccountInfo>("/api/auth/si
 export const logout = () => request<{ ok: true }>("/api/auth/logout", { method: "POST" });
 export const me = () => request<AccountInfo>("/api/auth/me");
 
-export const listUsers = () => request<User[]>("/api/users");
+export function listUsers(query: UserQuery) {
+  const params = new URLSearchParams({ page: String(query.page), pageSize: String(query.pageSize) });
+  if (query.query.trim()) params.set("q", query.query.trim());
+  if (query.role !== "all") params.set("role", query.role);
+  if (query.status !== "all") params.set("status", query.status);
+  return request<Paginated<User>>(`/api/users?${params}`);
+}
+export const getUserSummary = () => request<UserSummary>("/api/users/summary");
 export const listRevenue = () => request<RevenuePoint[]>("/api/revenue");
 export const createUser = (input: UserInput) => request<User>("/api/users", send("POST", input));
 export const updateUser = (id: string, input: UserInput) => request<User>(`/api/users/${encodeURIComponent(id)}`, send("PATCH", input));

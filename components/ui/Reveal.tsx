@@ -6,10 +6,12 @@ interface RevealProps {
   children: ReactNode;
   delay?: number;
   className?: string;
+  /** "bare" skips the fade/rise and only exposes data-visible so descendants (.draw-x, .pop-in) can animate. */
+  variant?: "fade" | "bare";
 }
 
 /** Fades content in once it scrolls into view. Renders visible when IntersectionObserver is unavailable. */
-export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
+export function Reveal({ children, delay = 0, className = "", variant = "fade" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -37,7 +39,7 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
       ref={ref}
       data-visible={visible}
       style={{ "--reveal-delay": `${delay}ms` } as React.CSSProperties}
-      className={`reveal ${className}`}
+      className={`${variant === "fade" ? "reveal " : ""}${className}`}
     >
       {children}
     </div>

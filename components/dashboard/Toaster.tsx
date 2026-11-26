@@ -1,10 +1,10 @@
 "use client";
 
 import { CheckCircle2, Trash2, X } from "lucide-react";
-import { useDashboard } from "./DashboardProvider";
+import { useToast } from "./ToastProvider";
 
 export function Toaster() {
-  const { toast, dismissToast } = useDashboard();
+  const { toast, dismiss } = useToast();
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
       {toast && (
@@ -19,7 +19,7 @@ export function Toaster() {
               Undo
             </button>
           )}
-          <button type="button" onClick={dismissToast} aria-label="Dismiss notification" className="grid size-8 place-items-center rounded-lg text-white/50 transition hover:bg-white/10 hover:text-white">
+          <button type="button" onClick={dismiss} aria-label="Dismiss notification" className="grid size-8 place-items-center rounded-lg text-white/50 transition hover:bg-white/10 hover:text-white">
             <X className="size-4" />
           </button>
         </div>
